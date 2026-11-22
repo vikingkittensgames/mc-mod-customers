@@ -57,8 +57,8 @@ import com.vikingkittens.mc.customers.customer.pets.mixin.CustomerPetMobAccessor
 
 public final class CustomerPet {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int ANIMALS_PER_TICK = 10;
-    private static final int FOOD_CHECKS_PER_TICK = 500;
+    private static final int INITIAL_FOOD_CHECKS_PER_TICK = 5000;
+    private static final long FOOD_CHECK_TARGET_NANOS = 2_000_000L;
     private static final TickEvent.Server PET_LOAD_TICK = CustomerPet::loadTick;
     public static final TagKey<EntityType<?>> CAN_NOT_BE_PET = TagKey.create(
             Registries.ENTITY_TYPE,
@@ -72,11 +72,13 @@ public final class CustomerPet {
     private static PetDiscovery discovery;
     private static ServerLevel discoveryLevel;
     private static long discoveryStartedAt;
+    private static int foodChecksPerTick = INITIAL_FOOD_CHECKS_PER_TICK;
 
     private CustomerPet() {
     }
 
     public static void initialize() {
+        LifecycleEvent.SERVER_STARTED.register(server -> arePetsLoaded(server.overworld()));
         LifecycleEvent.SERVER_STOPPED.register(server -> clear());
     }
 
@@ -89,7 +91,7 @@ public final class CustomerPet {
         }
         if (discovery == null && level instanceof ServerLevel serverLevel) {
             discoveryStartedAt = System.nanoTime();
-            LOGGER.info("Loading pets");
+            LOGGER.info("[Customers] Loading pets");
             discoveryLevel = serverLevel;
             discovery = new PetDiscovery(
                     level,
@@ -107,13 +109,23 @@ public final class CustomerPet {
         if (discovery == null || discoveryLevel == null || discoveryLevel.getServer() != server) {
             return;
         }
-        discovery.advance(ANIMALS_PER_TICK, FOOD_CHECKS_PER_TICK);
+        long batchStartedAt = System.nanoTime();
+        discovery.advance(foodChecksPerTick);
+        long batchNanos = System.nanoTime() - batchStartedAt;
         if (!discovery.isComplete()) {
+            if (batchNanos > FOOD_CHECK_TARGET_NANOS) {
+                foodChecksPerTick = Math.max(1, foodChecksPerTick * 3 / 4);
+            } else if (batchNanos < FOOD_CHECK_TARGET_NANOS) {
+                foodChecksPerTick = (int)Math.min(
+                        INITIAL_FOOD_CHECKS_PER_TICK,
+                        Math.max(foodChecksPerTick + 1L, foodChecksPerTick * 5L / 4L)
+                );
+            }
             return;
         }
         pets = discovery.result();
         double seconds = (System.nanoTime() - discoveryStartedAt) / 1_000_000_000.0D;
-        LOGGER.info("Loaded {} pets over {} seconds", pets.size(), String.format(Locale.ROOT, "%.2f", seconds));
+        LOGGER.info("[Customers] Loaded {} pets over {} seconds", pets.size(), String.format(Locale.ROOT, "%.2f", seconds));
         discovery = null;
         discoveryLevel = null;
         server.tell(new TickTask(server.getTickCount() + 1, () -> TickEvent.SERVER_POST.unregister(PET_LOAD_TICK)));
@@ -236,7 +248,7 @@ public final class CustomerPet {
     ) {
         PetDiscovery discovery = new PetDiscovery(level, entityTypes, items, getEntityId, getItemId);
         while (!discovery.isComplete()) {
-            discovery.advance(Integer.MAX_VALUE, Integer.MAX_VALUE);
+            discovery.advance(Integer.MAX_VALUE);
         }
         return discovery.result();
     }
@@ -276,11 +288,9 @@ public final class CustomerPet {
             this.getEntityId = getEntityId;
         }
 
-        void advance(int maxAnimals, int maxFoodChecks) {
-            int animals = 0;
+        void advance(int maxFoodChecks) {
             int foodChecks = 0;
-            while (animals < maxAnimals && foodChecks < maxFoodChecks && !isComplete()) {
-                animals++;
+            while (foodChecks < maxFoodChecks && !isComplete()) {
                 if (currentAnimal == null) {
                     currentType = entityTypes.next();
                     if (currentType.is(CAN_NOT_BE_PET)) {
@@ -296,15 +306,19 @@ public final class CustomerPet {
                 }
                 while (itemIndex < items.size() && foodChecks < maxFoodChecks) {
                     Item item = items.get(itemIndex++);
-                    ItemStack stack = item.getDefaultInstance();
                     foodChecks++;
-                    if (!stack.isEmpty()) {
-                        if (currentAnimal.isFood(stack)) {
-                            foods.add(stack.copy());
+                    try {
+                        ItemStack stack = item.getDefaultInstance();
+                        if (!stack.isEmpty()) {
+                            if (currentAnimal.isFood(stack)) {
+                                foods.add(stack.copy());
+                            }
+                            if (currentAnimal instanceof FlyingAnimal && stack.is(ItemTags.PARROT_FOOD)) {
+                                flyingFoods.add(stack.copy());
+                            }
                         }
-                        if (currentAnimal instanceof FlyingAnimal && stack.is(ItemTags.PARROT_FOOD)) {
-                            flyingFoods.add(stack.copy());
-                        }
+                    } catch (RuntimeException exception) {
+                        // LOGGER.debug("Ignoring failed pet food check for {} and {}", currentType, item, exception);
                     }
                 }
                 if (itemIndex < items.size()) {
