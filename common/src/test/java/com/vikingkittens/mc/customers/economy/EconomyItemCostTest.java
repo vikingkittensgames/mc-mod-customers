@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -17,6 +18,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -47,6 +51,25 @@ class EconomyItemCostTest {
 
         assertSame(Items.EMERALD, cost.getItem());
         assertEquals(5, cost.getCount());
+    }
+
+    @Test
+    void tradeAndRecipeProviderSkipsTreasureMapListingsWithoutSkippingOtherListings() {
+        Villager villager = mock(Villager.class);
+        RandomSource random = mock(RandomSource.class);
+        VillagerTrades.TreasureMapForEmeralds treasureMap =
+                mock(VillagerTrades.TreasureMapForEmeralds.class);
+        VillagerTrades.ItemListing ordinaryListing = mock(VillagerTrades.ItemListing.class);
+        when(villager.getRandom()).thenReturn(random);
+
+        EconomyItemCostProviderTradesAndRecipes.scanListings(
+                new VillagerTrades.ItemListing[] {treasureMap, ordinaryListing},
+                villager,
+                new HashMap<>()
+        );
+
+        verify(treasureMap, never()).getOffer(any(), any());
+        verify(ordinaryListing).getOffer(villager, random);
     }
 
     @Test
