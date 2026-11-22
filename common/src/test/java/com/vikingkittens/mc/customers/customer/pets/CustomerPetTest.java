@@ -48,7 +48,7 @@ class CustomerPetTest {
     }
 
     @Test
-    void discoversTenAnimalsPerTickWithoutMissingOrDuplicatingPetsOrFoods() {
+    void limitsEachBatchByFoodChecksWithoutMissingOrDuplicatingPetsOrFoods() {
         Level level = mock(Level.class);
         List<EntityType<?>> animalTypes = new ArrayList<>();
         for (int index = 0; index < 12; index++) {
@@ -67,10 +67,10 @@ class CustomerPetTest {
                 item -> item == Items.CARROT ? 0 : 1
         );
 
-        discovery.advance(10, 500);
+        discovery.advance(20);
         assertFalse(discovery.isComplete());
         assertEquals(10, discovery.result().size());
-        discovery.advance(10, 500);
+        discovery.advance(20);
 
         assertTrue(discovery.isComplete());
         assertEquals(
@@ -110,12 +110,12 @@ class CustomerPetTest {
                 items::indexOf
         );
 
-        discovery.advance(10, 500);
+        discovery.advance(500);
         assertFalse(discovery.isComplete());
         assertTrue(discovery.result().isEmpty());
-        discovery.advance(10, 500);
+        discovery.advance(500);
         assertEquals(1, discovery.result().size());
-        discovery.advance(10, 500);
+        discovery.advance(500);
 
         assertTrue(discovery.isComplete());
         assertEquals(2, discovery.result().size());
@@ -123,6 +123,35 @@ class CustomerPetTest {
                 List.of(items.get(0), items.get(500)),
                 pet.foods.stream().map(ItemStack::getItem).toList()
         ));
+    }
+
+    @Test
+    void continuesFoodDiscoveryWhenAnimalFoodCheckThrows() {
+        Level level = mock(Level.class);
+        EntityType<Animal> animalType = mock(EntityType.class);
+        Animal animal = mock(Animal.class);
+        when(animalType.create(level)).thenReturn(animal);
+        when(animalType.getDescription()).thenReturn(Component.literal("Test Pet"));
+        when(animal.isFood(any(ItemStack.class))).thenAnswer(invocation -> {
+            ItemStack food = invocation.getArgument(0, ItemStack.class);
+            if (food.is(Items.WHEAT)) {
+                throw new NullPointerException("Broken modded animal food check");
+            }
+            return food.is(Items.CARROT);
+        });
+        CustomerPet.PetDiscovery discovery = new CustomerPet.PetDiscovery(
+                level,
+                List.of(animalType),
+                List.of(Items.WHEAT, Items.CARROT),
+                entityType -> ResourceLocation.withDefaultNamespace("test_pet"),
+                item -> item == Items.WHEAT ? 0 : 1
+        );
+
+        discovery.advance(10);
+
+        assertTrue(discovery.isComplete());
+        assertEquals(1, discovery.result().size());
+        assertSame(Items.CARROT, discovery.result().get(0).foods.get(0).getItem());
     }
 
     @Test
