@@ -64,7 +64,7 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
         }
     }
 
-    private static void scanListings(
+    static void scanListings(
             VillagerTrades.ItemListing[] listings,
             Villager villager,
             Map<Item, Price> prices
@@ -73,6 +73,9 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
             return;
         }
         for (VillagerTrades.ItemListing listing : listings) {
+            if (listing instanceof VillagerTrades.TreasureMapForEmeralds) {
+                continue;
+            }
             try {
                 MerchantOffer offer = listing.getOffer(villager, villager.getRandom());
                 if (offer != null) {
