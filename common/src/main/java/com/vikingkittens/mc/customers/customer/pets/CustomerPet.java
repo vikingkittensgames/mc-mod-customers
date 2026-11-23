@@ -128,7 +128,7 @@ public final class CustomerPet {
         LOGGER.info("[Customers] Loaded {} pets over {} seconds", pets.size(), String.format(Locale.ROOT, "%.2f", seconds));
         discovery = null;
         discoveryLevel = null;
-        server.tell(new TickTask(server.getTickCount() + 1, () -> TickEvent.SERVER_POST.unregister(PET_LOAD_TICK)));
+        server.schedule(new TickTask(server.getTickCount() + 1, () -> TickEvent.SERVER_POST.unregister(PET_LOAD_TICK)));
     }
 
     private static void clear() {

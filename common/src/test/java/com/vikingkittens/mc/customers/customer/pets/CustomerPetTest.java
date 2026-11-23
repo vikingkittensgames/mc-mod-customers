@@ -54,7 +54,7 @@ class CustomerPetTest {
         for (int index = 0; index < 12; index++) {
             EntityType<Animal> type = mock(EntityType.class);
             Animal animal = mock(Animal.class);
-            when(type.create(level)).thenReturn(animal);
+            when(type.create(level, EntitySpawnReason.COMMAND)).thenReturn(animal);
             when(type.getDescription()).thenReturn(Component.literal("Pet " + index));
             when(animal.isFood(any(ItemStack.class))).thenReturn(true);
             animalTypes.add(type);
@@ -63,7 +63,7 @@ class CustomerPetTest {
                 level,
                 animalTypes,
                 List.of(Items.CARROT, Items.APPLE),
-                type -> ResourceLocation.withDefaultNamespace("test_pet_" + animalTypes.indexOf(type)),
+                type -> Identifier.withDefaultNamespace("test_pet_" + animalTypes.indexOf(type)),
                 item -> item == Items.CARROT ? 0 : 1
         );
 
@@ -94,7 +94,7 @@ class CustomerPetTest {
         for (int index = 0; index < 2; index++) {
             EntityType<Animal> type = mock(EntityType.class);
             Animal animal = mock(Animal.class);
-            when(type.create(level)).thenReturn(animal);
+            when(type.create(level, EntitySpawnReason.COMMAND)).thenReturn(animal);
             when(type.getDescription()).thenReturn(Component.literal("Pet " + index));
             when(animal.isFood(any(ItemStack.class))).thenAnswer(invocation -> {
                 Item item = invocation.getArgument(0, ItemStack.class).getItem();
@@ -106,7 +106,7 @@ class CustomerPetTest {
                 level,
                 animalTypes,
                 items,
-                type -> ResourceLocation.withDefaultNamespace("test_pet_" + animalTypes.indexOf(type)),
+                type -> Identifier.withDefaultNamespace("test_pet_" + animalTypes.indexOf(type)),
                 items::indexOf
         );
 
@@ -130,7 +130,7 @@ class CustomerPetTest {
         Level level = mock(Level.class);
         EntityType<Animal> animalType = mock(EntityType.class);
         Animal animal = mock(Animal.class);
-        when(animalType.create(level)).thenReturn(animal);
+        when(animalType.create(level, EntitySpawnReason.COMMAND)).thenReturn(animal);
         when(animalType.getDescription()).thenReturn(Component.literal("Test Pet"));
         when(animal.isFood(any(ItemStack.class))).thenAnswer(invocation -> {
             ItemStack food = invocation.getArgument(0, ItemStack.class);
@@ -143,7 +143,7 @@ class CustomerPetTest {
                 level,
                 List.of(animalType),
                 List.of(Items.WHEAT, Items.CARROT),
-                entityType -> ResourceLocation.withDefaultNamespace("test_pet"),
+                entityType -> Identifier.withDefaultNamespace("test_pet"),
                 item -> item == Items.WHEAT ? 0 : 1
         );
 
