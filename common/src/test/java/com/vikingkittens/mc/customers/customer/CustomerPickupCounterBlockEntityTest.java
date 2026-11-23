@@ -522,7 +522,7 @@ class CustomerPickupCounterBlockEntityTest {
         source.insertStack(new ItemStack(Items.BREAD));
         CompoundTag tag = new CompoundTag();
 
-        source.saveAdditional(tag, RegistryAccess.EMPTY);
+        source.saveAdditional(tag);
 
         CustomerPickupCounterBlockEntity restored =
                 new CustomerPickupCounterBlockEntity(
@@ -530,7 +530,7 @@ class CustomerPickupCounterBlockEntityTest {
                         BlockPos.ZERO,
                         state
                 );
-        restored.loadAdditional(tag, RegistryAccess.EMPTY);
+        restored.load(tag);
 
         assertTrue(restored.removeOldest().is(Items.APPLE));
         assertTrue(restored.removeOldest().is(Items.BREAD));
@@ -557,7 +557,7 @@ class CustomerPickupCounterBlockEntityTest {
         );
         CompoundTag tag = new CompoundTag();
 
-        source.saveAdditional(tag, RegistryAccess.EMPTY);
+        source.saveAdditional(tag);
 
         assertFalse(tag.toString().contains("assigned"));
 
@@ -567,7 +567,7 @@ class CustomerPickupCounterBlockEntityTest {
                         BlockPos.ZERO,
                         state
                 );
-        restored.loadAdditional(tag, RegistryAccess.EMPTY);
+        restored.load(tag);
         CustomerPickupCounterBlockEntity.StoredStack removed =
                 restored.removeOldestStored();
 
@@ -630,7 +630,7 @@ class CustomerPickupCounterBlockEntityTest {
                 );
         source.insertStack(new ItemStack(Items.CARROT, 6));
         CompoundTag tag = new CompoundTag();
-        source.saveAdditional(tag, RegistryAccess.EMPTY);
+        source.saveAdditional(tag);
         tag.remove("stackMetadata");
 
         CustomerPickupCounterBlockEntity restored =
@@ -639,7 +639,7 @@ class CustomerPickupCounterBlockEntityTest {
                         BlockPos.ZERO,
                         state
                 );
-        restored.loadAdditional(tag, RegistryAccess.EMPTY);
+        restored.load(tag);
         CustomerPickupCounterBlockEntity.StoredStack removed =
                 restored.removeOldestStored();
 
@@ -1123,7 +1123,7 @@ class CustomerPickupCounterBlockEntityTest {
         );
         assertNotNull(counter.getUpdatePacket());
         assertTrue(
-                counter.getUpdateTag(RegistryAccess.EMPTY)
+                counter.getUpdateTag()
                         .contains("inventory")
         );
     }

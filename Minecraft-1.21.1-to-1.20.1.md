@@ -38,6 +38,12 @@ selection, head rotation, geometry and sitting-pivot calculations, resource expa
 Minecraft 1.20.1 uses `defineSynchedData()` and compound tags for appearance context. Forge and Fabric share the same
 selection and persistence logic while retaining loader-specific registration and data-pack lifecycle adapters.
 
+Block entities on Minecraft 1.20.1 must override only its native provider-free `load(CompoundTag)`,
+`saveAdditional(CompoundTag)`, and `getUpdateTag()` methods. Do not add provider-aware Minecraft 1.21.1 overloads to
+make the source APIs match. Backport mods such as Neo Backports, and libraries such as LowDragLib that mix into block-
+entity persistence, may introduce or route through those newer signatures. A compatibility overload can then become
+an active persistence hook and recursively re-enter the legacy save path.
+
 ## Customer display cases
 
 Display cases have the same player-facing behavior on 1.20.1 and 1.21.1: twelve visible storage slots, connected-case

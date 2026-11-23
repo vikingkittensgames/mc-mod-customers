@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -400,13 +399,6 @@ public class CustomerPickupCounterBlockEntity extends BlockEntity {
         );
     }
 
-    protected void saveAdditional(
-            CompoundTag tag,
-            HolderLookup.Provider ignored
-    ) {
-        saveAdditional(tag);
-    }
-
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
@@ -420,20 +412,9 @@ public class CustomerPickupCounterBlockEntity extends BlockEntity {
         );
     }
 
-    public void loadAdditional(
-            CompoundTag tag,
-            HolderLookup.Provider ignored
-    ) {
-        load(tag);
-    }
-
     @Override
     public CompoundTag getUpdateTag() {
         return saveWithoutMetadata();
-    }
-
-    public CompoundTag getUpdateTag(HolderLookup.Provider ignored) {
-        return getUpdateTag();
     }
 
     @Override
