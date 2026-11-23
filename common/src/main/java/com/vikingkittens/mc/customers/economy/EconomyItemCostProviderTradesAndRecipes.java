@@ -43,7 +43,13 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
         Map<Item, Price> rebuilt = new HashMap<>();
         ServerLevel level = server.overworld();
         Villager villager = new Villager(net.minecraft.world.entity.EntityType.VILLAGER, level);
-        scanVillagerTrades(level, villager, rebuilt);
+        scanVillagerTrades(
+                level,
+                villager,
+                rebuilt,
+                VillagerTrades.TRADES,
+                VillagerTrades.WANDERING_TRADER_TRADES
+        );
         for (int pass = 0; pass < MAX_PROPAGATION_PASSES; pass++) {
             Map<Item, Price> candidates = new HashMap<>();
             for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -58,19 +64,24 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
         prices = Map.copyOf(rebuilt);
     }
 
-    private static void scanVillagerTrades(
+    static void scanVillagerTrades(
             ServerLevel level,
             Villager villager,
-            Map<Item, Price> prices
+            Map<Item, Price> prices,
+            Map<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>> trades,
+            List<Pair<VillagerTrades.ItemListing[], Integer>> wanderingTraderTrades
     ) {
         for (Map.Entry<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>> profession
-                : VillagerTrades.TRADES.entrySet()) {
+                : trades.entrySet()) {
+            if (profession.getKey() == VillagerProfession.CARTOGRAPHER) {
+                continue;
+            }
             for (VillagerTrades.ItemListing[] listings : profession.getValue().values()) {
                 scanListings(level, listings, villager, prices);
             }
         }
         for (Pair<VillagerTrades.ItemListing[], Integer> tradeGroup
-                : VillagerTrades.WANDERING_TRADER_TRADES) {
+                : wanderingTraderTrades) {
             scanListings(level, tradeGroup.getLeft(), villager, prices);
         }
     }

@@ -24,6 +24,12 @@ adapter therefore snapshots the selected skin, animation inputs, bone transforms
 through render-state data. Minecraft 1.21.1 keeps its GeckoLib 4 entity-driven adapter. These differences are internal
 and should not change the configured animation-selection rules.
 
+## Economy
+
+- Minecraft 1.21.11 identifies villager professions with resource keys, passes the server level when creating offers,
+  and stores wandering-trader offers in weighted groups. Customers adapts those APIs while excluding Cartographers
+  and retaining other profession and wandering-trader prices in both versions.
+
 ## Render Types
 
 Minecraft 1.21.1 constructs the translucent-no-depth render type from

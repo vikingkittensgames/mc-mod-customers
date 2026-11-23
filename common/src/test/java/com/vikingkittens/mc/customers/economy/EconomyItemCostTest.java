@@ -4,19 +4,29 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -46,6 +56,38 @@ class EconomyItemCostTest {
 
         assertSame(Items.EMERALD, cost.getItem());
         assertEquals(5, cost.getCount());
+    }
+
+    @Test
+    void tradeAndRecipeProviderSkipsCartographersWithoutSkippingOtherProfessionsOrWanderingTraders() {
+        ServerLevel level = mock(ServerLevel.class);
+        Villager villager = mock(Villager.class);
+        RandomSource random = mock(RandomSource.class);
+        VillagerTrades.ItemListing cartographerListing = mock(VillagerTrades.ItemListing.class);
+        VillagerTrades.ItemListing farmerListing = mock(VillagerTrades.ItemListing.class);
+        VillagerTrades.ItemListing wanderingTraderListing = mock(VillagerTrades.ItemListing.class);
+        Int2ObjectMap<VillagerTrades.ItemListing[]> cartographerTrades = new Int2ObjectOpenHashMap<>();
+        cartographerTrades.put(1, new VillagerTrades.ItemListing[] {cartographerListing});
+        Int2ObjectMap<VillagerTrades.ItemListing[]> farmerTrades = new Int2ObjectOpenHashMap<>();
+        farmerTrades.put(1, new VillagerTrades.ItemListing[] {farmerListing});
+        when(villager.getRandom()).thenReturn(random);
+
+        EconomyItemCostProviderTradesAndRecipes.scanVillagerTrades(
+                level,
+                villager,
+                new HashMap<>(),
+                Map.<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>>of(
+                        VillagerProfession.CARTOGRAPHER,
+                        cartographerTrades,
+                        VillagerProfession.FARMER,
+                        farmerTrades
+                ),
+                List.of(Pair.of(new VillagerTrades.ItemListing[] {wanderingTraderListing}, 1))
+        );
+
+        verify(cartographerListing, never()).getOffer(any(), any(), any());
+        verify(farmerListing).getOffer(level, villager, random);
+        verify(wanderingTraderListing).getOffer(level, villager, random);
     }
 
     @Test
