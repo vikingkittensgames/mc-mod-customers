@@ -6,10 +6,12 @@ parent_url: /economy/
 
 ### Villager Trades and Recipe-Derived Costs
 
-Customers scans all standard villager professions and wandering-trader offer tables when the
-server starts. An emerald-to-item offer establishes what that item costs; an item-to-emerald
-offer establishes what the item is worth. When several direct rates exist, the least expensive
-emerald-per-item rate is used.
+Customers scans all standard villager professions except for Cartographers and also scans
+wandering-trader offer tables when the server starts. Cartographers are skipped because their
+trades do not materially affect automatic price calculation, and their treasure-map trades risk
+slow world loading while searching for existing structures. An emerald-to-item offer establishes
+what that item costs; an item-to-emerald offer establishes what the item is worth. When several
+direct rates exist, the least expensive emerald-per-item rate is used.
 
 Crafting recipes extend those direct values in both directions. If every ingredient has a known
 value, their values are added and divided across the recipe output. If an output is known but an

@@ -36,7 +36,12 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
     public void rebuild(MinecraftServer server) {
         Map<Item, Price> rebuilt = new HashMap<>();
         Villager villager = new Villager(net.minecraft.world.entity.EntityType.VILLAGER, server.overworld());
-        scanVillagerTrades(villager, rebuilt);
+        scanVillagerTrades(
+                villager,
+                rebuilt,
+                VillagerTrades.TRADES,
+                VillagerTrades.WANDERING_TRADER_TRADES
+        );
         for (int pass = 0; pass < MAX_PROPAGATION_PASSES; pass++) {
             Map<Item, Price> candidates = new HashMap<>();
             for (Recipe<?> recipe : server.getRecipeManager().getRecipes()) {
@@ -51,19 +56,27 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
         prices = Map.copyOf(rebuilt);
     }
 
-    private static void scanVillagerTrades(Villager villager, Map<Item, Price> prices) {
+    static void scanVillagerTrades(
+            Villager villager,
+            Map<Item, Price> prices,
+            Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> trades,
+            Int2ObjectMap<VillagerTrades.ItemListing[]> wanderingTraderTrades
+    ) {
         for (Map.Entry<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> profession
-                : VillagerTrades.TRADES.entrySet()) {
+                : trades.entrySet()) {
+            if (profession.getKey() == VillagerProfession.CARTOGRAPHER) {
+                continue;
+            }
             for (VillagerTrades.ItemListing[] listings : profession.getValue().values()) {
                 scanListings(listings, villager, prices);
             }
         }
-        for (VillagerTrades.ItemListing[] listings : VillagerTrades.WANDERING_TRADER_TRADES.values()) {
+        for (VillagerTrades.ItemListing[] listings : wanderingTraderTrades.values()) {
             scanListings(listings, villager, prices);
         }
     }
 
-    static void scanListings(
+    private static void scanListings(
             VillagerTrades.ItemListing[] listings,
             Villager villager,
             Map<Item, Price> prices
@@ -72,9 +85,6 @@ public final class EconomyItemCostProviderTradesAndRecipes implements EconomyIte
             return;
         }
         for (VillagerTrades.ItemListing listing : listings) {
-            if (listing instanceof VillagerTrades.TreasureMapForEmeralds) {
-                continue;
-            }
             try {
                 MerchantOffer offer = listing.getOffer(villager, villager.getRandom());
                 if (offer != null) {
