@@ -37,7 +37,6 @@ import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
-import com.vikingkittens.mc.customers.supplier.SupplierSpawnerItem;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = Customers.MODID, dist = Dist.CLIENT)
@@ -56,7 +55,6 @@ public class CustomersClient {
         event.enqueueWork(() -> {
             CustomersClientNetworking.initialize();
             CustomersClientRegistrations.initializeRuntime();
-            SupplierSpawnerItem.register();
             CustomersFTBClient.initialize();
         });
     }
