@@ -31,11 +31,6 @@ public final class CustomersCreativeTabs {
                     .icon(() -> new ItemStack(CustomerSpawner.CUSTOMER_SPAWNER_ITEM.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(CustomerSpawner.CUSTOMER_SPAWNER_ITEM.get());
-                        output.accept(SupplierSpawner.SUPPLIER_SPAWNER_ITEM.get());
-                        CustomerPaymentBox.ITEMS.values().forEach(item -> output.accept(item.get()));
-                        CustomerPickupCounter.ITEMS.values().forEach(item -> output.accept(item.get()));
-                        CustomersDisplayCase.ITEMS.values().forEach(item -> output.accept(item.get()));
-                        output.accept(CustomerLeaderboard.ITEM.get());
                         parameters.holders().lookup(SpawnerPresets.CUSTOMER).ifPresent(registry ->
                                 registry.listElements()
                                         .sorted(Comparator.comparing(holder -> holder.key().location().toString()))
@@ -43,6 +38,7 @@ public final class CustomersCreativeTabs {
                                                 holder.key().location(), holder.value(),
                                                 CustomerSpawner.CUSTOMER_SPAWNER_ITEM.get(),
                                                 parameters.holders(), CustomerSpawnerItem::applyPreset))));
+                        output.accept(SupplierSpawner.SUPPLIER_SPAWNER_ITEM.get());
                         parameters.holders().lookup(SpawnerPresets.SUPPLIER).ifPresent(registry ->
                                 registry.listElements()
                                         .sorted(Comparator.comparing(holder -> holder.key().location().toString()))
@@ -50,6 +46,10 @@ public final class CustomersCreativeTabs {
                                                 holder.key().location(), holder.value(),
                                                 SupplierSpawner.SUPPLIER_SPAWNER_ITEM.get(),
                                                 parameters.holders(), SupplierSpawnerItem::applyPreset))));
+                        output.accept(CustomerLeaderboard.ITEM.get());
+                        CustomerPickupCounter.ITEMS.values().forEach(item -> output.accept(item.get()));
+                        CustomersDisplayCase.ITEMS.values().forEach(item -> output.accept(item.get()));
+                        CustomerPaymentBox.ITEMS.values().forEach(item -> output.accept(item.get()));
                     }))
     );
 

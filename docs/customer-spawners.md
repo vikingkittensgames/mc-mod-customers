@@ -100,6 +100,13 @@ Customers creative tab. The built-in `cookies_and_milk` preset is at
 ```
 
 The `settings` object accepts the same fields as `customers:customer_spawner_settings` in the command above.
+An optional `conditions` array on the preset or a stack in a row must pass in full.
+Use `customers:mod_loaded` with `modid`, `customers:item_exists` with `item`,
+`customers:not` with a nested `value`, or `customers:or` with a list of `values`.
+An excluded preset is unavailable by ID and in the Customers tab. Excluded or unregistered stacks
+are removed before filling inventory, and rows whose items were all removed are skipped.
+A row with an unregistered explicit cost is also skipped.
+
 An `icon` is optional. To give this preset by ID, use:
 
 ```mcfunction

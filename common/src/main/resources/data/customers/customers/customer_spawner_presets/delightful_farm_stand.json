@@ -1,0 +1,183 @@
+{
+  "name": "Delightful Farm Stand Customers",
+  "icon": "farmersdelight:textures/item/tomato.png",
+  "conditions": [
+    {
+      "type": "customers:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "settings": {
+    "mode": "day",
+    "level_settings": [
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:onion",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:carrot",
+                "count": 5
+              },
+              {
+                "id": "minecraft:potato",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:onion",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:tomato",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:carrot",
+                "count": 5
+              },
+              {
+                "id": "minecraft:potato",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:beetroot",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:onion",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:tomato",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:carrot",
+                "count": 5
+              },
+              {
+                "id": "minecraft:potato",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:beetroot",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:onion",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:tomato",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "farmersdelight:cabbage",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

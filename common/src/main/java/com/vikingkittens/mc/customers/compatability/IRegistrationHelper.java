@@ -5,5 +5,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 
 public interface IRegistrationHelper {
-    <T> void registerDataPackRegistry(ResourceKey<Registry<T>> registryKey, Codec<T> codec);
+    default <T> void registerDataPackRegistry(ResourceKey<Registry<T>> registryKey, Codec<T> codec) {
+        registerDataPackRegistry(registryKey, codec, codec);
+    }
+
+    <T> void registerDataPackRegistry(ResourceKey<Registry<T>> registryKey, Codec<T> codec, Codec<T> networkCodec);
 }

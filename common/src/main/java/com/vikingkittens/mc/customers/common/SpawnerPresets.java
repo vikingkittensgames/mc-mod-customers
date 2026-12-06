@@ -30,8 +30,12 @@ public final class SpawnerPresets {
     }
 
     public static void initialize() {
-        CustomersServices.registration().registerDataPackRegistry(CUSTOMER, SpawnerPresetDefinition.CODEC);
-        CustomersServices.registration().registerDataPackRegistry(SUPPLIER, SpawnerPresetDefinition.CODEC);
+        CustomersServices.registration().registerDataPackRegistry(CUSTOMER, SpawnerPresetDefinition.DATA_CODEC, SpawnerPresetDefinition.CODEC);
+        CustomersServices.registration().registerDataPackRegistry(SUPPLIER, SpawnerPresetDefinition.DATA_CODEC, SpawnerPresetDefinition.CODEC);
+    }
+
+    public static boolean isPresetRegistry(ResourceKey<?> registry) {
+        return CUSTOMER.equals(registry) || SUPPLIER.equals(registry);
     }
 
     public static Optional<ResourceLocation> getId(ItemStack stack) {

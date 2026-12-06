@@ -1,0 +1,57 @@
+{
+  "name": "Delightful Farm Stand Supplier",
+  "icon": "farmersdelight:textures/item/tomato.png",
+  "conditions": [
+    {
+      "type": "customers:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "settings": {
+    "automatic_cost": true,
+    "items": [
+      {
+        "item": {
+          "id": "minecraft:wheat",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:carrot",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:potato",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:beetroot",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "farmersdelight:onion",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "farmersdelight:tomato",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "farmersdelight:cabbage",
+          "count": 16
+        }
+      }
+    ]
+  }
+}

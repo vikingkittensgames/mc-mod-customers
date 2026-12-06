@@ -1,0 +1,18 @@
+{
+  "name": "Quary Supplier",
+  "icon": "minecraft:textures/item/stone_pickaxe.png",
+  "settings": {
+    "automatic_cost": true,
+    "items": [
+      {"item": {"id": "minecraft:dirt", "count": 8}},
+      {"item": {"id": "minecraft:cobblestone", "count": 8}},
+      {"item": {"id": "minecraft:gravel", "count": 8}},
+      {"item": {"id": "minecraft:stone", "count": 8}},
+      {"item": {"id": "minecraft:granite", "count": 8}},
+      {"item": {"id": "minecraft:diorite", "count": 8}},
+      {"item": {"id": "minecraft:andesite", "count": 8}},
+      {"item": {"id": "minecraft:cobbled_deepslate", "count": 8}},
+      {"item": {"id": "minecraft:tuff", "count": 8}}
+    ]
+  }
+}

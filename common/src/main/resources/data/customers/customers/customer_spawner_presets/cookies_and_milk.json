@@ -7,8 +7,39 @@
       {
         "automatic_cost": true,
         "rows": [
-          {"items": [{"id": "minecraft:cookie", "count": 3}]},
-          {"items": [{"id": "minecraft:milk_bucket"}]}
+          {
+            "items": [
+              {
+                "id": "minecraft:cookie",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:milk_bucket",
+                "conditions": [
+                  {
+                    "type": "customers:not",
+                    "value": {
+                      "type": "customers:item_exists",
+                      "item": "farmersdelight:milk_bottle"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "farmersdelight:milk_bottle",
+                "conditions": [
+                  {
+                    "type": "customers:item_exists",
+                    "item": "farmersdelight:milk_bottle"
+                  }
+                ]
+              }
+            ]
+          }
         ]
       }
     ]

@@ -1,7 +1,11 @@
 package com.vikingkittens.mc.customers.customer;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,8 +19,10 @@ import com.vikingkittens.mc.customers.advancements.CustomersStatistics;
 import com.vikingkittens.mc.customers.advancements.CustomersTriggers;
 import com.vikingkittens.mc.customers.appearance.CustomersVillagerAppearances;
 import com.vikingkittens.mc.customers.appearance.monsters.MonsterCustomersVillagerAppearanceEvents;
+import com.vikingkittens.mc.customers.common.SpawnerPresets;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
+import com.vikingkittens.mc.customers.supplier.SupplierSpawnerItem;
 
 public final class CustomersGameTestAssertions {
     private CustomersGameTestAssertions() {}
@@ -41,6 +47,30 @@ public final class CustomersGameTestAssertions {
         assertId(helper, "customers:customer_pickup_counter", CustomerPickupCounter.BLOCK_ENTITY.getId());
         assertId(helper, "customers:supplier_villager", Supplier.SUPPLIER_VILLAGER.getId());
         assertId(helper, "customers:supplier_spawner_block", SupplierSpawner.SUPPLIER_SPAWNER_BLOCK.getId());
+        assertCookiesAndMilkPresetSync(helper);
+    }
+
+    private static void assertCookiesAndMilkPresetSync(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var id = ResourceLocation.parse("customers:cookies_and_milk");
+        var bottle = ResourceLocation.parse("farmersdelight:milk_bottle");
+        Item milk = BuiltInRegistries.ITEM.containsKey(bottle) ? BuiltInRegistries.ITEM.get(bottle) : Items.MILK_BUCKET;
+        for (var type : List.of(SpawnerPresets.CUSTOMER, SpawnerPresets.SUPPLIER)) {
+            var registry = registries.registryOrThrow(type);
+            var info = registry.registrationInfo(ResourceKey.create(type, id)).orElseThrow();
+            helper.assertTrue(info.knownPackInfo().isEmpty(), "Preset must sync resolved settings to the client");
+        }
+        var customer = SpawnerPresets.create(id, SpawnerPresets.find(registries, SpawnerPresets.CUSTOMER, id).orElseThrow(),
+                CustomerSpawner.CUSTOMER_SPAWNER_ITEM.get(), registries, CustomerSpawnerItem::applyPreset);
+        var milkRow = CustomerSpawnerItem.getRows(customer, 0, registries).orElseThrow().get(1).items();
+        helper.assertValueEqual(1, milkRow.size(), "customer milk choices");
+        assertItem(helper, milk, milkRow.getFirst());
+
+        var supplier = SpawnerPresets.create(id, SpawnerPresets.find(registries, SpawnerPresets.SUPPLIER, id).orElseThrow(),
+                SupplierSpawner.SUPPLIER_SPAWNER_ITEM.get(), registries, SupplierSpawnerItem::applyPreset);
+        var offers = SupplierSpawnerItem.getItems(supplier, registries).orElseThrow();
+        helper.assertValueEqual(2, offers.size(), "supplier offers");
+        assertItem(helper, milk, offers.get(1).item());
     }
 
     public static void assertTradeRemainders(GameTestHelper helper) {

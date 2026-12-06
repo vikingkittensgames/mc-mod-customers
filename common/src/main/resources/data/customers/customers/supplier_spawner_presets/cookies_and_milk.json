@@ -2,11 +2,42 @@
   "name": "Cookies & Milk Supplier",
   "icon": "minecraft:textures/item/cookie.png",
   "settings": {
-    "enabled_appearances": ["customers:default"],
+    "enabled_appearances": [
+      "customers:default"
+    ],
     "automatic_cost": true,
     "items": [
-      {"item": {"id": "minecraft:cookie", "count": 16}},
-      {"item": {"id": "minecraft:milk_bucket"}}
+      {
+        "item": {
+          "id": "minecraft:cookie",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:milk_bucket"
+        },
+        "conditions": [
+          {
+            "type": "customers:not",
+            "value": {
+              "type": "customers:item_exists",
+              "item": "farmersdelight:milk_bottle"
+            }
+          }
+        ]
+      },
+      {
+        "item": {
+          "id": "farmersdelight:milk_bottle"
+        },
+        "conditions": [
+          {
+            "type": "customers:item_exists",
+            "item": "farmersdelight:milk_bottle"
+          }
+        ]
+      }
     ]
   }
 }

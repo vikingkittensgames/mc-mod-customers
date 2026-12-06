@@ -1,0 +1,80 @@
+{
+  "name": "Farm Stand Customers",
+  "icon": "minecraft:textures/item/carrot.png",
+  "settings": {
+    "mode": "day",
+    "level_settings": [
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:carrot",
+                "count": 5
+              },
+              {
+                "id": "minecraft:potato",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {
+            "items": [
+              {
+                "id": "minecraft:wheat",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:carrot",
+                "count": 5
+              },
+              {
+                "id": "minecraft:potato",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "id": "minecraft:beetroot",
+                "count": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

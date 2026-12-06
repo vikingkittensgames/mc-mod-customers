@@ -12,6 +12,11 @@ Before introducing a version-specific call in functionality code:
 4. Keep structural differences, such as changed override signatures or renderer inheritance, in version-specific integration code.
 5. Update this document and the applicable migration notes when compatibility behavior changes.
 
+The Minecraft 1.21.1 spawner preset mixin checks whole-preset conditions at the shared registry resource load
+entry point on Fabric and NeoForge. It cancels registration for a disabled preset. The server-side registry codec
+then filters conditional item entries. Preset entries omit known-pack metadata so registry sync always sends the
+resolved settings to the client, including when both sides have the same built-in data pack.
+
 ## Package Organization
 
 Common and server compatibility classes belong in:

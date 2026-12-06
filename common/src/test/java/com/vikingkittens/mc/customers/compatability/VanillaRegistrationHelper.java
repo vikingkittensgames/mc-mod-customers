@@ -6,5 +6,7 @@ import net.minecraft.resources.ResourceKey;
 
 public final class VanillaRegistrationHelper implements IRegistrationHelper {
     @Override
-    public <T> void registerDataPackRegistry(ResourceKey<Registry<T>> registryKey, Codec<T> codec) {}
+    public <T> void registerDataPackRegistry(
+            ResourceKey<Registry<T>> registryKey, Codec<T> codec, Codec<T> networkCodec
+    ) {}
 }

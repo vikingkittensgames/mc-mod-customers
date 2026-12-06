@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.vikingkittens.mc.customers.common.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpawnerPresetResourceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

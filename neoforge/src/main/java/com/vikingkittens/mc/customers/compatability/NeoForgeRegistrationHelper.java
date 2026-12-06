@@ -17,8 +17,10 @@ public final class NeoForgeRegistrationHelper implements IRegistrationHelper {
     private IEventBus eventBus;
 
     @Override
-    public synchronized <T> void registerDataPackRegistry(ResourceKey<Registry<T>> registryKey, Codec<T> codec) {
-        dataPackRegistries.add(event -> event.dataPackRegistry(registryKey, codec, codec));
+    public synchronized <T> void registerDataPackRegistry(
+            ResourceKey<Registry<T>> registryKey, Codec<T> codec, Codec<T> networkCodec
+    ) {
+        dataPackRegistries.add(event -> event.dataPackRegistry(registryKey, codec, networkCodec));
     }
 
     public synchronized void bind(IEventBus eventBus) {

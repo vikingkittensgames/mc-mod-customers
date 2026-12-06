@@ -1,0 +1,16 @@
+{
+  "name": "Lumberyard Supplier",
+  "icon": "minecraft:textures/item/stone_axe.png",
+  "settings": {
+    "automatic_cost": true,
+    "items": [
+      {"item": {"id": "minecraft:stick", "count": 8}},
+      {"item": {"id": "minecraft:oak_log", "count": 8}},
+      {"item": {"id": "minecraft:birch_log", "count": 8}},
+      {"item": {"id": "minecraft:spruce_log", "count": 8}},
+      {"item": {"id": "minecraft:bamboo", "count": 8}},
+      {"item": {"id": "minecraft:jungle_log", "count": 8}},
+      {"item": {"id": "minecraft:acacia_log", "count": 8}}
+    ]
+  }
+}

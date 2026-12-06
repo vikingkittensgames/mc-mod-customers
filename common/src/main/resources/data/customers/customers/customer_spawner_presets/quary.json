@@ -1,0 +1,33 @@
+{
+  "name": "Quary Customers",
+  "icon": "minecraft:textures/item/stone_pickaxe.png",
+  "settings": {
+    "mode": "day",
+    "level_settings": [
+      {
+        "automatic_cost": true,
+        "rows": [
+          {"items": [{"id": "minecraft:dirt", "count": 5}]},
+          {"items": [{"id": "minecraft:cobblestone", "count": 5}]}
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {"items": [{"id": "minecraft:dirt", "count": 5}, {"id": "minecraft:gravel", "count": 5}]},
+          {"items": [{"id": "minecraft:cobblestone", "count": 5}, {"id": "minecraft:stone", "count": 5}]},
+          {"items": [{"id": "minecraft:granite", "count": 2}, {"id": "minecraft:diorite", "count": 2}, {"id": "minecraft:andesite", "count": 2}]}
+        ]
+      },
+      {
+        "automatic_cost": true,
+        "rows": [
+          {"items": [{"id": "minecraft:dirt", "count": 5}, {"id": "minecraft:gravel", "count": 5}]},
+          {"items": [{"id": "minecraft:cobblestone", "count": 5}, {"id": "minecraft:stone", "count": 5}]},
+          {"items": [{"id": "minecraft:granite", "count": 2}, {"id": "minecraft:diorite", "count": 2}, {"id": "minecraft:andesite", "count": 2}]},
+          {"items": [{"id": "minecraft:cobbled_deepslate", "count": 5}, {"id": "minecraft:tuff", "count": 3}]}
+        ]
+      }
+    ]
+  }
+}

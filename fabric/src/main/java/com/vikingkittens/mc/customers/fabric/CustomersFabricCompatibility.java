@@ -29,8 +29,10 @@ public final class CustomersFabricCompatibility implements IConfigHelper, IPlatf
 
 
     @Override
-    public <T> void registerDataPackRegistry(ResourceKey<Registry<T>> key, Codec<T> codec) {
-        DynamicRegistries.registerSynced(key, codec);
+    public <T> void registerDataPackRegistry(
+            ResourceKey<Registry<T>> key, Codec<T> codec, Codec<T> networkCodec
+    ) {
+        DynamicRegistries.registerSynced(key, codec, networkCodec);
     }
 
     @Override public boolean customerSpawnerRecipeEnabled() { return CONFIG.customerSpawnerRecipeEnabled(); }

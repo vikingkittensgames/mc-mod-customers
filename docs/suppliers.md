@@ -86,6 +86,10 @@ Customers creative tab. The built-in `cookies_and_milk` preset is at
 ```
 
 The `settings` object accepts the same fields as `customers:supplier_spawner_settings` in the command above.
+Supplier presets accept the same `conditions` as [Customer Spawner presets](customer-spawners.md).
+Place conditions on the preset or on an offer alongside `item` and `cost`.
+An offer is skipped when its conditions fail or its item or explicit cost is unregistered.
+
 An `icon` is optional. To give this preset by ID, use:
 
 ```mcfunction

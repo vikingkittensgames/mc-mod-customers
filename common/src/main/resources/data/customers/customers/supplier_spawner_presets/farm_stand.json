@@ -1,0 +1,33 @@
+{
+  "name": "Farm Stand Supplier",
+  "icon": "minecraft:textures/item/carrot.png",
+  "settings": {
+    "automatic_cost": true,
+    "items": [
+      {
+        "item": {
+          "id": "minecraft:wheat",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:carrot",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:potato",
+          "count": 16
+        }
+      },
+      {
+        "item": {
+          "id": "minecraft:beetroot",
+          "count": 16
+        }
+      }
+    ]
+  }
+}

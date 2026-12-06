@@ -33,6 +33,10 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
             "textures/gui/customer_spawner_ui_auto.png"
     );
     private static final int TEXTURE_WIDTH = 288;
+    private static final int TITLE_X = 24;
+    private static final int TITLE_Y = 6;
+    private static final int INCREMENT_LEVEL_BUTTON_X = 245;
+    private static final int TITLE_MAX_WIDTH = INCREMENT_LEVEL_BUTTON_X - TITLE_X - 4;
     private static final int TEXTURE_HEIGHT = 256;
     private static final int APPEARANCE_LIST_X = 177;
     private static final int APPEARANCE_LIST_Y = 101;
@@ -122,7 +126,7 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
                 menu.decrementLevelButtonId()
         ));
         incrementLevelButton = addRenderableWidget(new TextureButton(
-                leftPos + 245,
+                leftPos + INCREMENT_LEVEL_BUTTON_X,
                 topPos + 4,
                 ARROW_RIGHT,
                 ARROW_RIGHT_PRESSED,
@@ -271,18 +275,23 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
             int mouseX,
             int mouseY
     ) {
-        graphics.drawString(
-                font,
-                Component.translatable(
-                        "screen.customers.customer_spawner.title",
-                        menu.getSpawnerMode().getTitle(),
-                        menu.getSelectedLevel() + 1
-                ),
-                24,
-                6,
-                0x404040,
-                false
+        Component heading = Component.translatable(
+                "screen.customers.customer_spawner.title",
+                title,
+                menu.getSpawnerMode().getTitle(),
+                menu.getSelectedLevel() + 1
         );
+        int headingWidth = font.width(heading);
+        if (headingWidth > TITLE_MAX_WIDTH) {
+            float scale = (float) TITLE_MAX_WIDTH / headingWidth;
+            graphics.pose().pushPose();
+            graphics.pose().translate(TITLE_X, TITLE_Y, 0.0F);
+            graphics.pose().scale(scale, scale, 1.0F);
+            graphics.drawString(font, heading, 0, 0, 0x404040, false);
+            graphics.pose().popPose();
+        } else {
+            graphics.drawString(font, heading, TITLE_X, TITLE_Y, 0x404040, false);
+        }
         if (menu.hasAvoidBlock()) {
             graphics.drawString(
                     font,
