@@ -59,6 +59,27 @@ class CustomerSpawnerBlockEntityTest {
     }
 
     @Test
+    void servingStreakChangesAndPersists() {
+        BlockEntityType<?> type = mock(BlockEntityType.class);
+        BlockState state = mock(BlockState.class);
+        when(type.isValid(state)).thenReturn(true);
+        TestCustomerSpawnerBlockEntity source = new TestCustomerSpawnerBlockEntity(type, state);
+        for (int index = 0; index < 5; index++) {
+            source.scoreboardAddCustomerServed();
+        }
+        assertEquals(1.0F, source.getStreakScore());
+        source.scoreboardAddCustomerGaveUp();
+        assertEquals(0.0F, source.getStreakScore());
+        source.scoreboardAddCustomerServed();
+
+        CompoundTag tag = new CompoundTag();
+        source.saveTo(tag);
+        TestCustomerSpawnerBlockEntity restored = new TestCustomerSpawnerBlockEntity(type, state);
+        restored.loadFrom(tag);
+        assertEquals(0.2F, restored.getStreakScore());
+    }
+
+    @Test
     void persistsCustomName() {
         BlockEntityType<?> type = mock(BlockEntityType.class);
         BlockState state = mock(BlockState.class);

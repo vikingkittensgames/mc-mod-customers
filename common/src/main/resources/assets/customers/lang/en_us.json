@@ -405,5 +405,9 @@
   "advancements.triggers.property.num_cost_items.max": "Maximum Configured Cost Items",
   "advancements.triggers.property.num_appearances": "Selected Appearances",
   "advancements.triggers.property.num_appearances.min": "Minimum Selected Appearances",
-  "advancements.triggers.property.num_appearances.max": "Maximum Selected Appearances"
+  "advancements.triggers.property.num_appearances.max": "Maximum Selected Appearances",
+  "effect.customers.serving_streak_1": "Serving Streak I",
+  "effect.customers.serving_streak_2": "Serving Streak II",
+  "effect.customers.serving_streak_3": "Serving Streak III",
+  "effect.customers.serving_streak_4": "Serving Streak IV"
 }

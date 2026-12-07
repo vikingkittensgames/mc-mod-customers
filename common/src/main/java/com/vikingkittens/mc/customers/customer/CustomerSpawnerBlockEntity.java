@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -56,6 +57,7 @@ import com.vikingkittens.mc.customers.compatability.persistence.PersistenceCUtil
 import com.vikingkittens.mc.customers.customer.pets.CustomerPet;
 import com.vikingkittens.mc.customers.economy.Economy;
 import com.vikingkittens.mc.customers.economy.EconomyCost;
+import com.vikingkittens.mc.customers.effects.ServingStreakEffect;
 
 public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvider, Nameable {
     static final int CURRENT_DATA_VERSION = 3;
@@ -237,6 +239,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     private int numCustomersServed = 0;
     private int totalItemsWanted = 0;
     private int numCustomersGaveUp = 0;
+    private float streakScore;
     private final CustomerItemScores itemsServed =
             new CustomerItemScores();
     private final CustomerItemScores itemsCrafted =
@@ -588,6 +591,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         output.putInt("scoreboardCustomersServed", numCustomersServed);
         output.putInt("scoreboardItemsWanted", totalItemsWanted);
         output.putInt("scoreboardCustomersGaveUp", numCustomersGaveUp);
+        output.putFloat("streakScore", streakScore);
         itemsServed.write(output.child("scoreboardItemsServed"));
         itemsCrafted.write(output.child("scoreboardItemsCrafted"));
     }
@@ -665,6 +669,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         numCustomersServed = input.getInt("scoreboardCustomersServed").orElse(0);
         totalItemsWanted = input.getInt("scoreboardItemsWanted").orElse(0);
         numCustomersGaveUp = input.getInt("scoreboardCustomersGaveUp").orElse(0);
+        streakScore = ServingStreakEffect.scoreAfter(input.getFloat("streakScore").orElse(0.0F), 0.0F);
         itemsServed.read(input.childOrEmpty("scoreboardItemsServed"));
         itemsCrafted.read(input.childOrEmpty("scoreboardItemsCrafted"));
     }
@@ -1055,6 +1060,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             int count
     ) {
         itemsCrafted.add(playerId, count);
+        if (playerId != null && count > 0) {
+            refreshStreakEffects();
+        }
         setChanged();
     }
 
@@ -1391,11 +1399,13 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                 playerIds,
                 nextPlayerIds
         );
+        GlobalPos streakSource = GlobalPos.of(serverLevel.dimension(), worldPosition);
 
         for (UUID playerId : changes.leaving()) {
             ServerPlayer player = serverLevel.getServer()
                     .getPlayerList()
                     .getPlayer(playerId);
+            ServingStreakEffect.removeSource(playerId, player, streakSource);
             if (player != null) {
                 if (progressBar != null) {
                     progressBar.removePlayer(player);
@@ -1406,6 +1416,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
 
         playerIds.clear();
         playerIds.addAll(nextPlayerIds);
+        refreshStreakEffects();
 
         Map<UUID, ServerPlayer> playersById = new HashMap<>();
         for (ServerPlayer player : levelPlayers) {
@@ -1478,10 +1489,12 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             CustomerSpawnerCache.remove(level, worldPosition);
         }
         if (level instanceof ServerLevel serverLevel) {
+            GlobalPos streakSource = GlobalPos.of(serverLevel.dimension(), worldPosition);
             for (UUID playerId : playerIds) {
                 ServerPlayer player = serverLevel.getServer()
                         .getPlayerList()
                         .getPlayer(playerId);
+                ServingStreakEffect.removeSource(playerId, player, streakSource);
                 if (player != null) {
                     sendSnapshotRemoval(player);
                 }
@@ -1730,12 +1743,60 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
 
     public void scoreboardAddCustomerServed() {
         numCustomersServed++;
+        changeStreakScore(0.2F);
         setChanged();
     }
 
     public void scoreboardAddCustomerGaveUp() {
         numCustomersGaveUp++;
+        changeStreakScore(-1.0F);
         setChanged();
+    }
+
+    public float getStreakScore() {
+        return streakScore;
+    }
+
+    private void changeStreakScore(float change) {
+        float updated = ServingStreakEffect.scoreAfter(streakScore, change);
+        if (updated != streakScore) {
+            streakScore = updated;
+            refreshStreakEffects();
+            setChanged();
+        }
+    }
+
+    private void resetStreak() {
+        boolean hadStreak = streakScore != 0.0F;
+        streakScore = 0.0F;
+        if (level instanceof ServerLevel serverLevel) {
+            GlobalPos source = GlobalPos.of(serverLevel.dimension(), worldPosition);
+            for (UUID playerId : playerIds) {
+                ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(playerId);
+                ServingStreakEffect.removeSource(playerId, player, source);
+            }
+        }
+        if (hadStreak) {
+            setChanged();
+        }
+    }
+
+    private void refreshStreakEffects() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        int effectLevel = ServingStreakEffect.levelForScore(streakScore);
+        GlobalPos source = GlobalPos.of(serverLevel.dimension(), worldPosition);
+        for (UUID playerId : playerIds) {
+            if (!itemsServed.playerScores().containsKey(playerId)
+                    && !itemsCrafted.playerScores().containsKey(playerId)) {
+                continue;
+            }
+            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(playerId);
+            if (player != null) {
+                ServingStreakEffect.setSource(player, source, effectLevel);
+            }
+        }
     }
 
     /**
@@ -1749,6 +1810,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             int itemCount
     ) {
         itemsServed.add(playerId, itemCount);
+        if (playerId != null && itemCount > 0) {
+            refreshStreakEffects();
+        }
         setChanged();
     }
 
@@ -1914,6 +1978,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                         entity.scoreboardShowFinal();
                     }
                     entity.scoreboardReset();
+                    entity.resetStreak();
                 }
                 entity.spawnCheckTicks = 0;
             }

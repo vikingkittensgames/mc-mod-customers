@@ -74,6 +74,7 @@ import com.vikingkittens.mc.customers.compatability.persistence.DataReader;
 import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 import com.vikingkittens.mc.customers.compatability.persistence.PersistenceCUtils;
 import com.vikingkittens.mc.customers.customer.ai.*;
+import com.vikingkittens.mc.customers.effects.ServingStreakEffect;
 
 public class CustomerVillagerEntity extends Villager implements CustomersVillager {
     private static final int PAYMENT_BOX_SEARCH_SIZE = 64;
@@ -354,6 +355,10 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                             .getPlayerList()
                             .getPlayer(paymentOwner);
             ItemStack payment = offer.assemble();
+            if (spawnerPos != null
+                    && level().getBlockEntity(spawnerPos) instanceof CustomerSpawnerBlockEntity spawner) {
+                dropTipIfEarned(paymentOwner, payment, spawner);
+            }
             if (crafter != null) {
                 ItemStackCUtils.onCraftedBy(
                         payment,
@@ -1180,6 +1185,9 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                             tradingPlayer.getUUID(),
                             offer.getCostA().getCount()
                     );
+                    if (tradingPlayer instanceof net.minecraft.server.level.ServerPlayer) {
+                        dropTipIfEarned(tradingPlayer.getUUID(), offer.assemble(), spawner);
+                    }
                 }
                 if (level() instanceof ServerLevel serverLevel) {
                     emitServedEvents(
@@ -1193,6 +1201,14 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 }
             }
         }
+    }
+
+    private void dropTipIfEarned(@Nullable UUID playerId, ItemStack payment, CustomerSpawnerBlockEntity spawner) {
+        if (playerId == null || payment.isEmpty()
+                || !ServingStreakEffect.shouldTip(spawner.getStreakScore(), getRandom().nextFloat())) {
+            return;
+        }
+        Containers.dropItemStack(level(), getX(), getY(), getZ(), payment.copyWithCount(1));
     }
 
     private void emitServedEvents(
