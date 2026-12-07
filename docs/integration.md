@@ -22,7 +22,13 @@ public final class MyCustomersIntegration {
 }
 ```
 
-Customer events are fields on `CustomerEvents` in `com.vikingkittens.mc.customers.customer`; supplier events are fields on `SupplierEvents` in `com.vikingkittens.mc.customers.supplier`. Each field is an Architectury `Event<Consumer<Payload>>`: register a listener with `register`, and read the payload through its accessor methods. All customer payloads provide `level()` (`ServerLevel`), `spawnerPosition()` (`BlockPos`, possibly null), and `spawnerMode()` (`CustomerSpawnerMode`, possibly null). All supplier payloads provide `level()` and `spawnerPosition()` with the same types and nullability. `ItemStack` accessors return copies.
+Customer events are fields on `CustomerEvents` in `com.vikingkittens.mc.customers.customer`; supplier events are fields on `SupplierEvents` in `com.vikingkittens.mc.customers.supplier`. Each field is an Architectury `Event<Consumer<Payload>>`: register a listener with `register`, and read the payload through its accessor methods. All customer and supplier payloads provide `level()`, `spawnerPosition()`, and `preset()`.
+The position may be null. The preset is the spawner's namespaced resource ID, such as
+`customers:cookies_and_milk`. It is null when the spawner is unavailable or has no preset ID. Customer payloads also
+provide `spawnerMode()`, which may be null. `ItemStack` accessors return copies.
+
+All matching advancement triggers accept an optional `preset` string. It matches the event's preset
+ID exactly and can be combined with `spawner_location` and the other trigger properties.
 
 | Event field and payload | When it fires | Additional payload accessors |
 | --- | --- | --- |

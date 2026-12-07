@@ -144,7 +144,8 @@ public final class CustomersTriggerSchema<T> {
         OPTIONAL_INT_RANGE,
         OPTIONAL_ITEM_PREDICATE,
         OPTIONAL_LOCATION,
-        OPTIONAL_RESOURCE_LOCATION
+        OPTIONAL_RESOURCE_LOCATION,
+        OPTIONAL_STRING
     }
 
     public record Property<T>(

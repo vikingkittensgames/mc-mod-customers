@@ -30,10 +30,28 @@ public final class CustomersTriggerCounterPlaced
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<CustomerSpawnerMode> spawnerMode,
             Optional<CustomersLocationPredicate> counterLocation,
             Optional<ResourceLocation> counterBlock
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<CustomerSpawnerMode> spawnerMode,
+                Optional<CustomersLocationPredicate> counterLocation,
+                Optional<ResourceLocation> counterBlock
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    spawnerMode,
+                    counterLocation,
+                    counterBlock
+            );
+        }
+
         public static final Instance ANY = new Instance(
                 Optional.empty(),
                 Optional.empty(),
@@ -56,6 +74,13 @@ public final class CustomersTriggerCounterPlaced
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -89,6 +114,7 @@ public final class CustomersTriggerCounterPlaced
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && spawnerMode.map(value -> value == event.spawnerMode()).orElse(true)
                     && counterLocation
                             .map(value -> value.matches(event.level(), event.counterBlockPosition()))

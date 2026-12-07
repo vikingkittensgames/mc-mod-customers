@@ -26,11 +26,31 @@ public final class CustomersTriggerSupplierSpawnerChanged
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<Boolean> autoCost,
             Optional<MinMaxBounds.Ints> numSellItems,
             Optional<MinMaxBounds.Ints> numCostItems,
             Optional<MinMaxBounds.Ints> numAppearances
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<Boolean> autoCost,
+                Optional<MinMaxBounds.Ints> numSellItems,
+                Optional<MinMaxBounds.Ints> numCostItems,
+                Optional<MinMaxBounds.Ints> numAppearances
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    autoCost,
+                    numSellItems,
+                    numCostItems,
+                    numAppearances
+            );
+        }
+
         public static final Instance ANY = new Instance(
                 Optional.empty(),
                 Optional.empty(),
@@ -54,6 +74,13 @@ public final class CustomersTriggerSupplierSpawnerChanged
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -92,6 +119,7 @@ public final class CustomersTriggerSupplierSpawnerChanged
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && autoCost.map(value -> value == event.autoCost()).orElse(true)
                     && numSellItems.map(value -> value.matches(event.numSellItems())).orElse(true)
                     && numCostItems.map(value -> value.matches(event.numCostItems())).orElse(true)

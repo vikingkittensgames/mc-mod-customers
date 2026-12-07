@@ -33,6 +33,7 @@ public final class CustomersTriggerShiftFinished
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<CustomerSpawnerMode> spawnerMode,
             Optional<MinMaxBounds.Ints> activeLevel,
             Optional<MinMaxBounds.Doubles> percentage,
@@ -45,6 +46,39 @@ public final class CustomersTriggerShiftFinished
             Optional<MinMaxBounds.Ints> numServers,
             Optional<MinMaxBounds.Ints> totalShiftsFinished
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<CustomerSpawnerMode> spawnerMode,
+                Optional<MinMaxBounds.Ints> activeLevel,
+                Optional<MinMaxBounds.Doubles> percentage,
+                Optional<MinMaxBounds.Ints> totalCustomers,
+                Optional<MinMaxBounds.Ints> numCustomersServed,
+                Optional<MinMaxBounds.Ints> numCustomersGaveUp,
+                Optional<MinMaxBounds.Ints> totalItemsWanted,
+                Optional<MinMaxBounds.Ints> numPlayers,
+                Optional<MinMaxBounds.Ints> numCrafters,
+                Optional<MinMaxBounds.Ints> numServers,
+                Optional<MinMaxBounds.Ints> totalShiftsFinished
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    spawnerMode,
+                    activeLevel,
+                    percentage,
+                    totalCustomers,
+                    numCustomersServed,
+                    numCustomersGaveUp,
+                    totalItemsWanted,
+                    numPlayers,
+                    numCrafters,
+                    numServers,
+                    totalShiftsFinished
+            );
+        }
+
         public Instance(
                 Optional<ContextAwarePredicate> player,
                 Optional<CustomerSpawnerMode> spawnerMode,
@@ -105,6 +139,13 @@ public final class CustomersTriggerShiftFinished
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -201,6 +242,7 @@ public final class CustomersTriggerShiftFinished
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && spawnerMode.map(value -> value == event.spawnerMode()).orElse(true)
                     && activeLevel.map(value -> value.matches(event.activeLevel())).orElse(true)
                     && percentage.map(value -> value.matches(event.percentage())).orElse(true)

@@ -29,6 +29,7 @@ public final class CustomersTriggerCustomerSpawnerChanged
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<CustomerSpawnerMode> spawnerMode,
             Optional<MinMaxBounds.Ints> activeLevel,
             Optional<MinMaxBounds.Doubles> requiredStars,
@@ -40,6 +41,37 @@ public final class CustomersTriggerCustomerSpawnerChanged
             Optional<MinMaxBounds.Ints> numCostItems,
             Optional<MinMaxBounds.Ints> numAppearances
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<CustomerSpawnerMode> spawnerMode,
+                Optional<MinMaxBounds.Ints> activeLevel,
+                Optional<MinMaxBounds.Doubles> requiredStars,
+                Optional<MinMaxBounds.Ints> maxCustomers,
+                Optional<MinMaxBounds.Doubles> petPercentage,
+                Optional<Boolean> petTypesCustomized,
+                Optional<Boolean> autoCost,
+                Optional<MinMaxBounds.Ints> numSellItems,
+                Optional<MinMaxBounds.Ints> numCostItems,
+                Optional<MinMaxBounds.Ints> numAppearances
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    spawnerMode,
+                    activeLevel,
+                    requiredStars,
+                    maxCustomers,
+                    petPercentage,
+                    petTypesCustomized,
+                    autoCost,
+                    numSellItems,
+                    numCostItems,
+                    numAppearances
+            );
+        }
+
         public static final Instance ANY = new Instance(
                 Optional.empty(),
                 Optional.empty(),
@@ -69,6 +101,13 @@ public final class CustomersTriggerCustomerSpawnerChanged
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -150,6 +189,7 @@ public final class CustomersTriggerCustomerSpawnerChanged
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && spawnerMode.map(value -> value == event.spawnerMode()).orElse(true)
                     && activeLevel.map(value -> value.matches(event.activeLevel())).orElse(true)
                     && requiredStars.map(value -> value.matches(event.requiredStars())).orElse(true)

@@ -7,9 +7,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.google.gson.JsonObject;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -38,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class CustomersFTBTest {
     @BeforeAll
@@ -158,6 +162,24 @@ class CustomersFTBTest {
     }
 
     @Test
+    void matchesOnlyTheExactPresetIdWhenConfigured() {
+        JsonObject config = new JsonObject();
+        config.addProperty("preset", "customers:lumberyard");
+        var trigger = CustomersTriggerItemServed.Instance.CODEC.parse(JsonOps.INSTANCE, config).getOrThrow();
+        var event = mock(CustomerEvents.ItemServed.class);
+        when(event.servedItem()).thenReturn(ItemStack.EMPTY);
+        when(event.costItem()).thenReturn(ItemStack.EMPTY);
+        when(event.preset()).thenReturn("customers:lumberyard", "customers:quary", null);
+
+        assertTrue(trigger.matchesEvent(event));
+        assertFalse(trigger.matchesEvent(event));
+        assertFalse(trigger.matchesEvent(event));
+        assertTrue(CustomersTriggerItemServed.Instance.ANY.matchesEvent(event));
+        assertEquals(config, CustomersTriggerItemServed.Instance.CODEC.encodeStart(JsonOps.INSTANCE, trigger)
+                .getOrThrow());
+    }
+
+    @Test
     void preservesTriggerSchemaOrderInFtbConfig() {
         assertEquals(
                 List.of(
@@ -166,6 +188,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "spawner_mode",
                         "customer_profession",
                         "served_item",
@@ -191,6 +214,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "spawner_mode",
                         "leaderboard_location_enabled",
                         "leaderboard_location_dimension",
@@ -220,6 +244,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "spawner_mode",
                         "level_min",
                         "level_max",
@@ -247,6 +272,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "auto_cost",
                         "num_sell_items_min",
                         "num_sell_items_max",
@@ -268,6 +294,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "spawner_mode",
                         "counter_location_enabled",
                         "counter_location_dimension",
@@ -289,6 +316,7 @@ class CustomersFTBTest {
                         "spawner_location_x",
                         "spawner_location_y",
                         "spawner_location_z",
+                        "preset",
                         "supply_item",
                         "supply_item_tag",
                         "supply_count_min",

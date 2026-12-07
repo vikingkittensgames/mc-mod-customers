@@ -2,16 +2,23 @@ package com.vikingkittens.mc.customers.common;
 
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.compatability.CustomersServices;
+import com.vikingkittens.mc.customers.customer.CustomerSpawnerBlockEntity;
+import com.vikingkittens.mc.customers.supplier.SupplierSpawnerBlockEntity;
 
 public final class SpawnerPresets {
     @FunctionalInterface
@@ -50,6 +57,24 @@ public final class SpawnerPresets {
             HolderLookup.Provider registries, ResourceKey<Registry<SpawnerPresetDefinition>> type, ResourceLocation id) {
         return registries.lookup(type).flatMap(registry -> registry.get(ResourceKey.create(type, id)))
                 .map(holder -> holder.value());
+    }
+
+    public static @Nullable String findId(
+            ServerLevel level, @Nullable BlockPos pos, ResourceKey<Registry<SpawnerPresetDefinition>> type
+    ) {
+        if (level == null || pos == null || !level.hasChunkAt(pos)) {
+            return null;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        ResourceLocation id;
+        if (type.equals(CUSTOMER) && blockEntity instanceof CustomerSpawnerBlockEntity spawner) {
+            id = spawner.getPresetId();
+        } else if (type.equals(SUPPLIER) && blockEntity instanceof SupplierSpawnerBlockEntity spawner) {
+            id = spawner.getPresetId();
+        } else {
+            return null;
+        }
+        return id == null ? null : id.toString();
     }
 
     public static boolean apply(ItemStack stack, HolderLookup.Provider registries,

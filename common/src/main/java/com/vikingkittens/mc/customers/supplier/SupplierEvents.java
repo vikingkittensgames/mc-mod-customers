@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
+import com.vikingkittens.mc.customers.common.SpawnerPresets;
 
 public final class SupplierEvents {
     public static final Event<Consumer<SuppliesPurchased>> SUPPLIES_PURCHASED =
@@ -26,6 +27,7 @@ public final class SupplierEvents {
     public static class SupplierEvent {
         private final ServerLevel level;
         private final BlockPos spawnerPosition;
+        private final String preset;
 
         public SupplierEvent(
                 ServerLevel level,
@@ -33,11 +35,14 @@ public final class SupplierEvents {
         ) {
             this.level = level;
             this.spawnerPosition = spawnerPosition == null ? null : spawnerPosition.immutable();
+            this.preset = SpawnerPresets.findId(level, this.spawnerPosition, SpawnerPresets.SUPPLIER);
         }
 
         public ServerLevel level() { return level; }
 
         public @Nullable BlockPos spawnerPosition() { return spawnerPosition; }
+
+        public @Nullable String preset() { return preset; }
     }
 
     public static final class SuppliesPurchased extends SupplierEvent {
@@ -122,6 +127,7 @@ public final class SupplierEvents {
         public boolean hasSameConfiguration(@Nullable SupplierSpawnerConfigChanged other) {
             return other != null
                     && Objects.equals(spawnerPosition(), other.spawnerPosition())
+                    && Objects.equals(preset(), other.preset())
                     && sameOffers(offers, other.offers)
                     && autoCost == other.autoCost
                     && enabledAppearances.equals(other.enabledAppearances);

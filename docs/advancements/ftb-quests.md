@@ -39,7 +39,9 @@ quest and FTB team instead of reading a player's lifetime statistic.
 
 Each Customers task exposes properties specific to that event. Quest authors can narrow a task to
 details such as one spawner mode, a particular shop location or customer profession, the served item
-and payment, or whether the item being sold is for the customer's pet.
+and payment, or whether the item being sold is for the customer's pet. The **Preset** field follows the
+spawner location fields and matches the exact preset ID, such as `customers:cookies_and_milk`. Leave it
+blank to accept events from any spawner.
 
 ![Customers task properties]({{ '/screenshots/ftb-quests-tasks3.png' | relative_url }})
 

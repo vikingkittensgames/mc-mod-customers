@@ -95,6 +95,7 @@ final class CustomersFTBTriggerSchema {
                 case OPTIONAL_ITEM_PREDICATE -> addItemPredicate(config, schema, property, trigger, update);
                 case OPTIONAL_LOCATION -> addLocation(config, schema, property, trigger, update);
                 case OPTIONAL_RESOURCE_LOCATION -> addResourceLocation(config, schema, property, trigger, update);
+                case OPTIONAL_STRING -> addString(config, schema, property, trigger, update);
                 case HIDDEN -> throw new IllegalStateException("Editable trigger properties cannot use a hidden editor");
             }
         }
@@ -130,7 +131,7 @@ final class CustomersFTBTriggerSchema {
                     configIds.add(property.serializedName() + "_y");
                     configIds.add(property.serializedName() + "_z");
                 }
-                case OPTIONAL_BOOLEAN, OPTIONAL_ENUM, OPTIONAL_RESOURCE_LOCATION ->
+                case OPTIONAL_BOOLEAN, OPTIONAL_ENUM, OPTIONAL_RESOURCE_LOCATION, OPTIONAL_STRING ->
                         configIds.add(property.serializedName());
                 case HIDDEN -> throw new IllegalStateException("Editable trigger properties cannot use a hidden editor");
             }
@@ -291,6 +292,20 @@ final class CustomersFTBTriggerSchema {
                         ""
                 )
                 .setNameKey(translationKey(property) + ".tag");
+    }
+
+    private static <T> void addString(
+            ConfigGroup config,
+            CustomersTriggerSchema<T> schema,
+            CustomersTriggerSchema.Property<T> property,
+            Supplier<T> trigger,
+            Consumer<T> update
+    ) {
+        Optional<String> current = value(schema, trigger.get(), property);
+        config.addString(property.serializedName(), current.orElse(""),
+                        changed -> set(schema, trigger, update, property,
+                                changed.isBlank() ? Optional.empty() : Optional.of(changed)), "")
+                .setNameKey(translationKey(property));
     }
 
     private static <T> void addResourceLocation(

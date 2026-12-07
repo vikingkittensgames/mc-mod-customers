@@ -31,12 +31,34 @@ public final class CustomersTriggerSuppliesPurchased
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<ItemPredicate> supplyItem,
             Optional<MinMaxBounds.Ints> supplyCount,
             Optional<ItemPredicate> costItem,
             Optional<MinMaxBounds.Ints> costCount,
             Optional<MinMaxBounds.Ints> totalSuppliesPurchased
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<ItemPredicate> supplyItem,
+                Optional<MinMaxBounds.Ints> supplyCount,
+                Optional<ItemPredicate> costItem,
+                Optional<MinMaxBounds.Ints> costCount,
+                Optional<MinMaxBounds.Ints> totalSuppliesPurchased
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    supplyItem,
+                    supplyCount,
+                    costItem,
+                    costCount,
+                    totalSuppliesPurchased
+            );
+        }
+
         public Instance(
                 Optional<ContextAwarePredicate> player,
                 Optional<ItemPredicate> supplyItem,
@@ -79,6 +101,13 @@ public final class CustomersTriggerSuppliesPurchased
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -132,6 +161,7 @@ public final class CustomersTriggerSuppliesPurchased
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && supplyItem.map(value -> value.test(event.supplyItem())).orElse(true)
                     && supplyCount.map(value -> value.matches(event.supplyItem().getCount())).orElse(true)
                     && costItem.map(value -> value.test(event.costItem())).orElse(true)

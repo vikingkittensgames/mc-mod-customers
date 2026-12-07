@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.vikingkittens.mc.customers.common.SpawnerPresets;
 
 public final class CustomerEvents {
     public static final Event<Consumer<ItemServed>> ITEM_SERVED = EventFactory.createConsumerLoop(ItemServed.class);
@@ -40,6 +41,7 @@ public final class CustomerEvents {
     public static class CustomerEvent {
         private final ServerLevel level;
         private final BlockPos spawnerPosition;
+        private final String preset;
         private final CustomerSpawnerMode spawnerMode;
 
         public CustomerEvent(
@@ -49,12 +51,15 @@ public final class CustomerEvents {
         ) {
             this.level = level;
             this.spawnerPosition = spawnerPosition == null ? null : spawnerPosition.immutable();
+            this.preset = SpawnerPresets.findId(level, this.spawnerPosition, SpawnerPresets.CUSTOMER);
             this.spawnerMode = spawnerMode;
         }
 
         public ServerLevel level() { return level; }
 
         public @Nullable BlockPos spawnerPosition() { return spawnerPosition; }
+
+        public @Nullable String preset() { return preset; }
 
         public @Nullable CustomerSpawnerMode spawnerMode() { return spawnerMode; }
     }
@@ -383,6 +388,7 @@ public final class CustomerEvents {
         public boolean hasSameConfiguration(@Nullable CustomerSpawnerConfigChanged other) {
             return other != null
                     && Objects.equals(spawnerPosition(), other.spawnerPosition())
+                    && Objects.equals(preset(), other.preset())
                     && spawnerMode() == other.spawnerMode()
                     && activeLevel == other.activeLevel
                     && sameRows(rowSellItems, other.rowSellItems)

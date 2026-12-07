@@ -30,6 +30,7 @@ public final class CustomersTriggerLeaderboardChanged
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<CustomerSpawnerMode> spawnerMode,
             Optional<CustomersLocationPredicate> leaderboardLocation,
             Optional<MinMaxBounds.Ints> activeLevel,
@@ -39,6 +40,33 @@ public final class CustomersTriggerLeaderboardChanged
             Optional<Boolean> wasLeader,
             Optional<Boolean> leaderChanged
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<CustomerSpawnerMode> spawnerMode,
+                Optional<CustomersLocationPredicate> leaderboardLocation,
+                Optional<MinMaxBounds.Ints> activeLevel,
+                Optional<MinMaxBounds.Doubles> previousScore,
+                Optional<MinMaxBounds.Doubles> newScore,
+                Optional<Boolean> isLeader,
+                Optional<Boolean> wasLeader,
+                Optional<Boolean> leaderChanged
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    spawnerMode,
+                    leaderboardLocation,
+                    activeLevel,
+                    previousScore,
+                    newScore,
+                    isLeader,
+                    wasLeader,
+                    leaderChanged
+            );
+        }
+
         public static final Instance ANY = new Instance(
                 Optional.empty(),
                 Optional.empty(),
@@ -66,6 +94,13 @@ public final class CustomersTriggerLeaderboardChanged
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -135,6 +170,7 @@ public final class CustomersTriggerLeaderboardChanged
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && spawnerMode.map(value -> value == event.spawnerMode()).orElse(true)
                     && leaderboardLocation
                             .map(value -> value.matches(event.level(), event.leaderboardPosition()))

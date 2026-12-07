@@ -36,6 +36,7 @@ public final class CustomersTriggerItemServed
     public record Instance(
             Optional<ContextAwarePredicate> player,
             Optional<CustomersLocationPredicate> spawnerLocation,
+            Optional<String> preset,
             Optional<CustomerSpawnerMode> spawnerMode,
             Optional<ResourceLocation> customerProfession,
             Optional<ItemPredicate> servedItem,
@@ -46,6 +47,35 @@ public final class CustomersTriggerItemServed
             Optional<MinMaxBounds.Ints> totalItemsServed,
             Optional<MinMaxBounds.Ints> totalPetItemsServed
     ) implements SimpleInstance {
+        public Instance(
+                Optional<ContextAwarePredicate> player,
+                Optional<CustomersLocationPredicate> spawnerLocation,
+                Optional<CustomerSpawnerMode> spawnerMode,
+                Optional<ResourceLocation> customerProfession,
+                Optional<ItemPredicate> servedItem,
+                Optional<MinMaxBounds.Ints> servedCount,
+                Optional<ItemPredicate> costItem,
+                Optional<MinMaxBounds.Ints> costCount,
+                Optional<Boolean> isPetItem,
+                Optional<MinMaxBounds.Ints> totalItemsServed,
+                Optional<MinMaxBounds.Ints> totalPetItemsServed
+        ) {
+            this(
+                    player,
+                    spawnerLocation,
+                    Optional.empty(),
+                    spawnerMode,
+                    customerProfession,
+                    servedItem,
+                    servedCount,
+                    costItem,
+                    costCount,
+                    isPetItem,
+                    totalItemsServed,
+                    totalPetItemsServed
+            );
+        }
+
         public Instance(
                 Optional<ContextAwarePredicate> player,
                 Optional<CustomerSpawnerMode> spawnerMode,
@@ -100,6 +130,13 @@ public final class CustomersTriggerItemServed
                                 "spawner_location",
                                 CustomersLocationPredicate.CODEC,
                                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
+                                true
+                        )
+                        .property(
+                                "preset",
+                                "preset",
+                                Codec.STRING,
+                                CustomersTriggerSchema.Editor.OPTIONAL_STRING,
                                 true
                         )
                         .property(
@@ -186,6 +223,7 @@ public final class CustomersTriggerItemServed
             return spawnerLocation
                             .map(value -> value.matches(event.level(), event.spawnerPosition()))
                             .orElse(true)
+                    && preset.map(value -> value.equals(event.preset())).orElse(true)
                     && spawnerMode.map(value -> value == event.spawnerMode()).orElse(true)
                     && customerProfession.map(value -> value.equals(event.customerProfession())).orElse(true)
                     && servedItem.map(value -> value.test(event.servedItem())).orElse(true)
