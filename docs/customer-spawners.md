@@ -167,6 +167,12 @@ customer.  This will let you completely customize the spawning with your redston
 
 ![redstone.png]({{ '/screenshots/redstone.png' | relative_url }})
 
+A comparator facing away from a Customer Spawner outputs signal strength 15 while the spawner is
+enabled, its spawn mode is active, and it has items and a connected Pickup Counter. Otherwise it
+outputs 0.
+
+![customer-spawner-redstone-comparator.png]({{ '/screenshots/customer-spawner-redstone-comparator.png' | relative_url }})
+
 ### Controlling Items For Purchase
 
 To control the items the customers can purchase the customer spawner block also acts like

@@ -228,6 +228,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     private long activeLevelLeaderboardCacheRevision = Long.MIN_VALUE;
     private int activeLevelLeaderboardMaxDistance = Integer.MIN_VALUE;
     private final Set<UUID> playerIds = new HashSet<>();
+    private Boolean lastShouldSpawn;
     private long ticksSinceUpdateSpawned = 0;
     private long ticksSinceUpdatePlayers = 0;
     private final Map<UUID, UUID> customerPets = new HashMap<>();
@@ -1751,6 +1752,61 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         setChanged();
     }
 
+    public long getTimeOfDay() {
+        if (level != null) {
+            return (level.getDayTime() + 6000L) % 24000L;
+        }
+        return -1;
+    }
+
+    public boolean shouldBeSpawning(long timeOffset) {
+        if (level != null) {
+            BlockState state = getBlockState();
+            if (state != null && !state.getValue(CustomerSpawnerBlock.STATE_DISABLED)) {
+                CustomerSpawnerMode spawnerMode = state.getValue(CustomerSpawnerBlock.STATE_SPAWN_MODE);
+                long timeOfDay = getTimeOfDay();
+                boolean shouldSpawn = CustomerSpawnerMode.shouldSpawn(spawnerMode, timeOfDay);
+                if (!shouldSpawn && timeOffset != 0) {
+                    shouldSpawn = CustomerSpawnerMode.shouldSpawn(spawnerMode, timeOfDay);
+                }
+                if (shouldSpawn) {
+                    BlockState counterBlockState = level.getBlockState(getBlockPos().above());
+                    if (!counterBlockState.isAir() && !getActiveLevelSettings().getInventory().isEmpty()) {
+                        List<BlockPos> counterPositions = getCounterPositions(
+                                counterBlockState,
+                                CustomersServices.config().maxCounterDistance(),
+                                CustomerSpawner.CUSTOMER_SPAWNER_BLOCK.get()
+                        );
+                        if (!counterPositions.isEmpty()) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean shouldBeSpawning() {
+        return shouldBeSpawning(0);
+    }
+
+    public float getProgress() {
+        BlockState state = getBlockState();
+        if (state != null) {
+            CustomerSpawnerMode spawnerMode = state.getValue(CustomerSpawnerBlock.STATE_SPAWN_MODE);
+            long timeOfDay = getTimeOfDay();
+            return CustomerSpawnerMode.generateProgress(spawnerMode, timeOfDay);
+        }
+        return 0.0F;
+    }
+
+    private void updateOutputSignal() {
+        if (level != null) {
+            level.updateNeighbourForOutputSignal(getBlockPos(), getBlockState().getBlock());
+        }
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, CustomerSpawnerBlockEntity entity) {
         if (!LevelCUtils.isClientSide(level)) {
             if (entity.reservationCleanupLoadTicks < RESERVATION_CLEANUP_LOAD_GRACE_TICKS) {
@@ -1793,27 +1849,20 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                 entity.updateSpawned();
 
                 CustomerSpawnerMode spawnerMode = state.getValue(CustomerSpawnerBlock.STATE_SPAWN_MODE);
-                long timeOfDay = (level.getDayTime() + 6000L) % 24000L;
-                boolean shouldSpawn = CustomerSpawnerMode.shouldSpawn(spawnerMode, timeOfDay);
-                if (!state.getValue(CustomerSpawnerBlock.STATE_DISABLED) && shouldSpawn) {
-                    float progress = CustomerSpawnerMode.generateProgress(spawnerMode, timeOfDay);
+                boolean shouldSpawn = entity.shouldBeSpawning();
+                if (entity.lastShouldSpawn == null || entity.lastShouldSpawn != shouldSpawn) {
+                    entity.updateOutputSignal();
+                }
+                entity.lastShouldSpawn = shouldSpawn;
+                if (shouldSpawn) {
+                    float progress = entity.getProgress();
                     int maxCustomers = CustomerSpawnerMode.getVariedMaxCustomers(
                             spawnerMode,
                             entity.getMaxCustomers(),
                             progress
                     );
                     if (entity.countActiveCustomers() < maxCustomers) {
-                        BlockState counterBlockState = entity.level.getBlockState(entity.getBlockPos().above());
-                        if (!counterBlockState.isAir()) {
-                            List<BlockPos> counterPositions = entity.getCounterPositions(
-                                    counterBlockState,
-                                    CustomersServices.config().maxCounterDistance(),
-                                    CustomerSpawner.CUSTOMER_SPAWNER_BLOCK.get()
-                            );
-                            if (!counterPositions.isEmpty()) {
-                                entity.spawnCustomer();
-                            }
-                        }
+                        entity.spawnCustomer();
                     }
 
                     if (CustomerSpawnerMode.shouldShowProgress(spawnerMode)) {
