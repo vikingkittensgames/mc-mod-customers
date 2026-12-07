@@ -107,6 +107,64 @@ An excluded preset is unavailable by ID and in the Customers tab. Excluded or un
 are removed before filling inventory, and rows whose items were all removed are skipped.
 A row with an unregistered explicit cost is also skipped.
 
+```json
+{
+  "name": "Delightful Farm Stand Customers",
+  "icon": "farmersdelight:textures/item/tomato.png",
+  "conditions": [
+    {
+      "type": "customers:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "settings": {
+    ...
+  }
+}
+```
+```json
+{
+  "name": "Cookies & Milk Customers",
+  "icon": "minecraft:textures/item/cookie.png",
+  "settings": {
+    "mode": "night",
+    "level_settings": [
+      {
+        "automatic_cost": true,
+        "rows": [
+          {"items": [{"id": "minecraft:cookie", "count": 3}]},
+          {
+            "items": [
+              {
+                "id": "minecraft:milk_bucket",
+                "conditions": [
+                  {
+                    "type": "customers:not",
+                    "value": {
+                      "type": "customers:item_exists",
+                      "item": "farmersdelight:milk_bottle"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "farmersdelight:milk_bottle",
+                "conditions": [
+                  {
+                    "type": "customers:item_exists",
+                    "item": "farmersdelight:milk_bottle"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 An `icon` is optional. To give this preset by ID, use:
 
 ```mcfunction
