@@ -9,7 +9,7 @@ of the day will new supplies to buy for your restaurant or stand when you can't 
 want to gather them your self.  Lets say your Customers want steaks, but you don't want
 to harvest a bunch of cows.  That's where a Supplier can help you out.
 
-![supplier.png]({{ '/screenshots/supplier.png' | relative_url }})
+![supplier.png](screenshots/supplier.png)
 
 ### Crafting Supplier Spawner Blocks
 
@@ -100,9 +100,9 @@ The preset is copied onto the item when it enters a player's inventory or when p
 a container resolves when a player takes it out or places it. The copied settings stay on the item after the
 Spawner is broken, including if the preset file later changes or is removed.
 
-![supplier-spawner-inventory.png]({{ '/screenshots/supplier-spawner-inventory.png' | relative_url }})
+![supplier-spawner-inventory.png](screenshots/supplier-spawner-inventory.png)
 
-![supplier-trades.png]({{ '/screenshots/supplier-trades.png' | relative_url }})
+![supplier-trades.png](screenshots/supplier-trades.png)
 
 ### Supplier Spawning
 

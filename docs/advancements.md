@@ -8,7 +8,7 @@ The Customers mod includes a broad set of advancements for building a shop and s
 It also records player statistics and integrates with FTB Quests, giving players and modpack
 authors several ways to track progress and create goals.
 
-![Customers advancement tree]({{ '/screenshots/advancements.png' | relative_url }})
+![Customers advancement tree](screenshots/advancements.png)
 
 ## Serving Advancements
 

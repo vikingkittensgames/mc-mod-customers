@@ -14,5 +14,5 @@ disabled by default and can be enabled with the `enableBuildCommands` configurat
 * `/customers spawners counters` also lists the matching counter blocks found for each customer
   spawner and displays a rotating mode icon above each counter for 90 seconds.
 
-![command-spawners-counters.png]({{ '/screenshots/command-spawners-counters.png' | relative_url }})
+![command-spawners-counters.png](screenshots/command-spawners-counters.png)
 

@@ -13,7 +13,7 @@ selectable appearance in Customer and Supplier Spawner interfaces.
 The mod includes an **MC Skins** appearance containing Alex, Ari, Efe, Herobrine,
 Makena, Steve, and Zuri.
 
-![apperance-skins.png]({{ '/screenshots/apperance-skins.png' | relative_url }})
+![apperance-skins.png](../screenshots/apperance-skins.png)
 
 A skin pack uses synchronized data-pack definitions together with client resource-pack
 textures and optional sounds:
@@ -167,7 +167,7 @@ weighted variants, volume, pitch, subtitles, streaming, and replacement. Skin pa
 with IDs that conflict with code-defined appearances are ignored in favor of the
 code-defined appearance.
 
-![apperance-skins-datapack.png]({{ '/screenshots/apperance-skins-datapack.png' | relative_url }})
+![apperance-skins-datapack.png](../screenshots/apperance-skins-datapack.png)
 
 ### Animated GeckoLib models
 

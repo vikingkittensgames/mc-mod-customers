@@ -6,7 +6,7 @@ parent_url: /economy/
 
 ### Currency Conversion
 
-![economy-conversions.png]({{ '/screenshots/economy-conversions.png' | relative_url }})
+![economy-conversions.png](../screenshots/economy-conversions.png)
 
 If you don't want your server to use emeralds for currency,
 that's where currency conversions come in.  Automatic

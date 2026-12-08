@@ -13,7 +13,7 @@ can automate a shop that customers can buy from.
 * Add a hopper directed into your Customer Pickup counter block(s).
 * Feed the items your customers want into that hopper like adding a barrel above it and filling it up.
 
-![automation1.png]({{ '/screenshots/automation1.png' | relative_url }})
+![automation1.png](screenshots/automation1.png)
 
 [automation1.mp4]({{ '/screenshots/automation1.mp4' | relative_url }})
 

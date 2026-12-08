@@ -26,19 +26,19 @@ In your builds you can use full blocks as the counter or table itself:
 
 | Spawner Setup | Build |
 |--------------|-------|
-| ![counter-spawner-full.png]({{ '/screenshots/counter-spawner-full.png' | relative_url }}) | ![counter-full.png]({{ '/screenshots/counter-full.png' | relative_url }}) |
+| ![counter-spawner-full.png](../screenshots/counter-spawner-full.png) | ![counter-full.png](../screenshots/counter-full.png) |
 
 a topper block like carpet of candle:
 
 | Spawner Setup | Build                                                 |
 |---------------|-------------------------------------------------------|
-| ![counter-spawner-topper.png]({{ '/screenshots/counter-spawner-topper.png' | relative_url }}) | ![counter-topper.png]({{ '/screenshots/counter-topper.png' | relative_url }}) |
+| ![counter-spawner-topper.png](../screenshots/counter-spawner-topper.png) | ![counter-topper.png](../screenshots/counter-topper.png) |
 
 or even custom blocks provided by other mods like furniture:
 
 | Spawner Setup | Build                                                  |
 |---------------|--------------------------------------------------------|
-| ![counter-spawner-custom.png]({{ '/screenshots/counter-spawner-custom.png' | relative_url }}) | ![counter-custom.png]({{ '/screenshots/counter-custom.png' | relative_url }})  |
+| ![counter-spawner-custom.png](../screenshots/counter-spawner-custom.png) | ![counter-custom.png](../screenshots/counter-custom.png)  |
 
 ### Avoid Block
 

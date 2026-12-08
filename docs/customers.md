@@ -16,7 +16,7 @@ Each wears a different hat:
 
 |                       Normal                        |                         Impatient                         |                       Casual                        |
 |:---------------------------------------------------:|:---------------------------------------------------------:|:---------------------------------------------------:|
-| ![Normal Customer]({{ '/screenshots/customer-normal.png' | relative_url }}) | ![Impatient Customer]({{ '/screenshots/customer-impatient.png' | relative_url }}) | ![Casual Customer]({{ '/screenshots/customer-casual.png' | relative_url }}) |
+| ![Normal Customer](screenshots/customer-normal.png) | ![Impatient Customer](screenshots/customer-impatient.png) | ![Casual Customer](screenshots/customer-casual.png) |
 
 
 Some appearances provide names for their Customers and Suppliers. When the selected appearance does not provide a
@@ -38,12 +38,12 @@ near it.  This should give a nice pattern of filling our a counter or restaurant
 of tables.
 Customers prioritize available stairs and seat-like blocks near counters and will sit while waiting to be served.
 
-![customers-sitting.png]({{ '/screenshots/customers-sitting.png' | relative_url }})
+![customers-sitting.png](screenshots/customers-sitting.png)
 
 If there are more customers than there are counters, the customers will line up and
 wait their turn:
 
-![customers-line.png]({{ '/screenshots/customers-line.png' | relative_url }})
+![customers-line.png](screenshots/customers-line.png)
 
 ### Serving and Selling to the Customer
 
@@ -80,11 +80,11 @@ selected pet food and then passed through the configured currency conversions.
 The manual pet payment slot is disabled, and an existing item in it is dropped
 on top of the spawner when automatic costs are enabled.
 
-![pets1.png]({{ '/screenshots/pets1.png' | relative_url }})![pets2.png]({{ '/screenshots/pets2.png' | relative_url }})
+![pets1.png](screenshots/pets1.png)![pets2.png](screenshots/pets2.png)
 
 Pets can even be additional animals from mods like Animal Garden:
 
-![pets-mods1.png]({{ '/screenshots/pets-mods1.png' | relative_url }})![pets-mods2.png]({{ '/screenshots/pets-mods2.png' | relative_url }})
+![pets-mods1.png](screenshots/pets-mods1.png)![pets-mods2.png](screenshots/pets-mods2.png)
 
 Pets disappear when their customer leaves, dies, or is no longer tracked by the spawner.
 When a player gives the customer the pet's food, the pet shows heart particles.
@@ -94,7 +94,7 @@ how often spawned customers have pets. The value is set per spawner level. `0%` 
 customers from that level never have pets, and `100%` means every customer from that
 level tries to have a pet.
 
-![pets-settings.png]({{ '/screenshots/pets-settings.png' | relative_url }})
+![pets-settings.png](screenshots/pets-settings.png)
 
 Click the underlined **Pets** label in the Customer Spawner interface to open the pet
 type list for the selected level. Each discovered pet type has a checkbox. By default,

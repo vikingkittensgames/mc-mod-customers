@@ -179,7 +179,7 @@ During timed shifts, the customer maximum starts low, ramps up to the spawner's 
 maximum, and ramps down over the final portion of the shift. The longer
 Day and Night Shifts ramp up more gradually than the shorter meal shifts.
 
-![customer-spawners.png]({{ '/screenshots/customer-spawners.png' | relative_url }})
+![customer-spawners.png](screenshots/customer-spawners.png)
 
 ### Crafting Customer Spawner Blocks
 
@@ -192,18 +192,18 @@ with a Clock.  Hold a Clock and right-click the customer spawner block to cycle 
 spawning modes.  Each spawning mode change will show a message with the change and change the
 block texture.
 
-* ![Continuous mode]({{ '/assets/images/mode_continuous.png' | relative_url }}) **Continuous / Default** - The default mode will try to continuously keep 4 customers spawned.
-* ![Day Shift mode]({{ '/assets/images/mode_day.png' | relative_url }}) **Day Shift** - This mode will keep spawning customers, but only when it's daytime from
+* ![Continuous mode](assets/images/mode_continuous.png) **Continuous / Default** - The default mode will try to continuously keep 4 customers spawned.
+* ![Day Shift mode](assets/images/mode_day.png) **Day Shift** - This mode will keep spawning customers, but only when it's daytime from
   5am - 7pm.
-* ![Night Shift mode]({{ '/assets/images/mode_night.png' | relative_url }}) **Night Shift** - This mode will keep spawning customers, but only when it's nighttime from
+* ![Night Shift mode](assets/images/mode_night.png) **Night Shift** - This mode will keep spawning customers, but only when it's nighttime from
   7pm to 5am.
-* ![Breakfast Shift mode]({{ '/assets/images/mode_breakfast.png' | relative_url }}) **Breakfast Shift** - This mode will keep spawning customers from 5:30am - 10:30am -
+* ![Breakfast Shift mode](assets/images/mode_breakfast.png) **Breakfast Shift** - This mode will keep spawning customers from 5:30am - 10:30am -
   A little over 4 minutes.
-* ![Lunch Shift mode]({{ '/assets/images/mode_lunch.png' | relative_url }}) **Lunch Shift** - This mode will keep spawning customers from 11:30am - 3:30pm -
+* ![Lunch Shift mode](assets/images/mode_lunch.png) **Lunch Shift** - This mode will keep spawning customers from 11:30am - 3:30pm -
   Just under 3 1/2 minutes.
-* ![Dinner Shift mode]({{ '/assets/images/mode_dinner.png' | relative_url }}) **Dinner Shift** - This mode will keep spawning customers from 4:30pm - 9:00pm -
+* ![Dinner Shift mode](assets/images/mode_dinner.png) **Dinner Shift** - This mode will keep spawning customers from 4:30pm - 9:00pm -
   Just under 4 minutes.
-* ![Manual mode]({{ '/assets/images/mode_manual.png' | relative_url }}) **Manual** - This mode only spawns manually with a redstone pulse.
+* ![Manual mode](assets/images/mode_manual.png) **Manual** - This mode only spawns manually with a redstone pulse.
 
 For the time restricted shift modes, the players within 64 blocks of the spawner will get
 shift messages, progress bars, and a results screen showing the final score, customer totals,
@@ -223,13 +223,13 @@ when the shifts are on.
 If a Customer Spawner is in Manual mode, a redstone pulse like with a button will spawn a
 customer.  This will let you completely customize the spawning with your redstone contraption.
 
-![redstone.png]({{ '/screenshots/redstone.png' | relative_url }})
+![redstone.png](screenshots/redstone.png)
 
 A comparator facing away from a Customer Spawner outputs signal strength 15 while the spawner is
 enabled, its spawn mode is active, and it has items and a connected Pickup Counter. Otherwise it
 outputs 0.
 
-![customer-spawner-redstone-comparator.png]({{ '/screenshots/customer-spawner-redstone-comparator.png' | relative_url }})
+![customer-spawner-redstone-comparator.png](screenshots/customer-spawner-redstone-comparator.png)
 
 ### Controlling Items For Purchase
 
@@ -279,9 +279,9 @@ Examples:
   it will randomly pick which row to buy from.  If it decides to buy 2, it will buy one
   item from each row.
 
-![customer-spawner-inventory.png]({{ '/screenshots/customer-spawner-inventory.png' | relative_url }})
+![customer-spawner-inventory.png](screenshots/customer-spawner-inventory.png)
 
-![customer-trades.png]({{ '/screenshots/customer-trades.png' | relative_url }})
+![customer-trades.png](screenshots/customer-trades.png)
 
 The Customer Spawner UI is also where you can chnge the spawner mode, set the max customers,
 and enable different customer appearances.

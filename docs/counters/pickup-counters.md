@@ -19,7 +19,7 @@ of the block, so players can see what is ready without opening an inventory scre
 are handled in first-in, first-out order: the item that has been waiting the longest is
 the first one taken from the counter.
 
-![pickup-counter-usage.png]({{ '/screenshots/pickup-counter-usage.png' | relative_url }})
+![pickup-counter-usage.png](../screenshots/pickup-counter-usage.png)
 
 ### Crafting Customer Pickup Counter Blocks
 
@@ -29,7 +29,7 @@ matching variant ingredients:
 ```text
 Iron Ingot | Variant Ingredient | Variant Ingredient
 ```
-![pickup-counter-crafting.png]({{ '/screenshots/pickup-counter-crafting.png' | relative_url }})
+![pickup-counter-crafting.png](../screenshots/pickup-counter-crafting.png)
 
 The following variants are available:
 
@@ -44,7 +44,7 @@ The following variants are available:
 Each variant uses the matching block texture, so pickup counters can be coordinated with
 the materials and decoration used in a kitchen, restaurant, shop, or market stand.
 
-![pickup-counter-types.png]({{ '/screenshots/pickup-counter-types.png' | relative_url }})
+![pickup-counter-types.png](../screenshots/pickup-counter-types.png)
 
 ### Placing and Taking Items
 

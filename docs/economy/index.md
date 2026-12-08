@@ -11,11 +11,11 @@ You may also want to integrate the cost of items with your existing server curre
 like custom coins that have other purposes vs vanilla emeralds.  This is where the economy
 configuration comes in.
 
-![economy-config.png]({{ '/screenshots/economy-config.png' | relative_url }})
+![economy-config.png](../screenshots/economy-config.png)
 
 |                    Spawner Manual                     |                 Spawner Automatic                 |                     Server Forced                     |
 |:-----------------------------------------------------:|:-------------------------------------------------:|:-----------------------------------------------------:|
-| ![economy-manual.png]({{ '/screenshots/economy-manual.png' | relative_url }}) | ![economy-auto.png]({{ '/screenshots/economy-auto.png' | relative_url }}) | ![economy-forced.png]({{ '/screenshots/economy-forced.png' | relative_url }}) |
+| ![economy-manual.png](../screenshots/economy-manual.png) | ![economy-auto.png](../screenshots/economy-auto.png) | ![economy-forced.png](../screenshots/economy-forced.png) |
 
 The economy system can suggest costs for Customer and Supplier Spawner offers. Automatic costs are
 enabled globally by default, but each spawner starts in manual-cost mode. The small cost toggle

@@ -38,7 +38,7 @@ customer's saved appearance variation to consistently select a zombie, skeleton,
 husk, drowned, or stray. Enable Monsters in a Customer Spawner's appearance list to make
 it available in any spawning mode.
 
-![night-shift-special.png]({{ '/screenshots/night-shift-special.png' | relative_url }})
+![night-shift-special.png](../screenshots/night-shift-special.png)
 
 
 ### Appearance topics

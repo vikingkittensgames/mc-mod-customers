@@ -9,7 +9,7 @@ parent_url: /advancements.html
 The Customers mod includes statistics for countable player events. These lifetime player totals are
 used by Customers advancements and can also be observed by integrations such as FTB Quests.
 
-![Player Stats]({{ '/screenshots/stats.png' | relative_url }})
+![Player Stats](../screenshots/stats.png)
 
 | Statistic | What it counts |
 |---|---|

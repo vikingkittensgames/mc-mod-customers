@@ -25,7 +25,7 @@ matching variant ingredients in every other crafting-grid position:
 | Variant Ingredient |      Emerald       | Variant Ingredient |
 | Variant Ingredient | Variant Ingredient | Variant Ingredient |
 
-![customer-payment-box-crafting.png]({{ '/screenshots/customer-payment-box-crafting.png' | relative_url }})
+![customer-payment-box-crafting.png](../screenshots/customer-payment-box-crafting.png)
 
 The following variants are available:
 
@@ -39,5 +39,5 @@ The following variants are available:
 
 Each payment box uses the matching block texture beneath its payment-box detailing.
 
-![customer-payment-box-types.png]({{ '/screenshots/customer-payment-box-types.png' | relative_url }})
+![customer-payment-box-types.png](../screenshots/customer-payment-box-types.png)
 

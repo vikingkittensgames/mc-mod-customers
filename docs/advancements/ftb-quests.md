@@ -18,8 +18,8 @@ progress. An Advancement task could require **Customer Spawner Crafted**, **Firs
 **Customers: Shifts Finished**. These tasks are useful when a quest should follow the same lifetime
 progress shown in Minecraft's Advancements and Statistics screens.
 
-![Advancements]({{ '/screenshots/ftb-advancements.png' | relative_url }})
-![Stats]({{ '/screenshots/ftb-stats.png' | relative_url }})
+![Advancements](../screenshots/ftb-advancements.png)
+![Stats](../screenshots/ftb-stats.png)
 
 See the complete [Customers Advancements]({{ '/advancements.html' | relative_url }}) and
 [Customers Statistics]({{ '/advancements/statistics.html' | relative_url }}) references when
@@ -34,8 +34,8 @@ Add a **Customers Task**, then choose **Item Served**, **Customer Served**, **Sh
 **Supplies Purchased**, or **Counter Block Placed**. These tasks maintain progress for the individual
 quest and FTB team instead of reading a player's lifetime statistic.
 
-![Selecting a Customers task]({{ '/screenshots/ftb-quests-tasks1.png' | relative_url }})
-![Customers task types]({{ '/screenshots/ftb-quests-tasks2.png' | relative_url }})
+![Selecting a Customers task](../screenshots/ftb-quests-tasks1.png)
+![Customers task types](../screenshots/ftb-quests-tasks2.png)
 
 Each Customers task exposes properties specific to that event. Quest authors can narrow a task to
 details such as one spawner mode, a particular shop location or customer profession, the served item
@@ -43,7 +43,7 @@ and payment, or whether the item being sold is for the customer's pet. The **Pre
 spawner location fields and matches the exact preset ID, such as `customers:cookies_and_milk`. Leave it
 blank to accept events from any spawner.
 
-![Customers task properties]({{ '/screenshots/ftb-quests-tasks3.png' | relative_url }})
+![Customers task properties](../screenshots/ftb-quests-tasks3.png)
 
 | Property type | How matching is specified | Examples |
 |---|---|---|
@@ -72,9 +72,9 @@ What if you have more than one shop or restaurant in your world?  You can go bac
 duplicate them for each shop, and in the sets of tasks set the **Match Spawner Location**, and set the
 **Spawner X, Y, & Z** to the location of your shop customer spawner:
 
-![Match Spawner Location]({{ '/screenshots/ftb-quests-task-location.png' | relative_url }})
+![Match Spawner Location](../screenshots/ftb-quests-task-location.png)
 
 Then your players should be able to work through your Customers quests:
 
-![Customers FTB Quests chapter]({{ '/screenshots/ftb-quests.png' | relative_url }})
-![Pinned Customers FTB Quests]({{ '/screenshots/ftb-quests-pinned.png' | relative_url }})
+![Customers FTB Quests chapter](../screenshots/ftb-quests.png)
+![Pinned Customers FTB Quests](../screenshots/ftb-quests-pinned.png)
