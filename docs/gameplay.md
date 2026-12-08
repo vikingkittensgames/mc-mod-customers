@@ -32,12 +32,12 @@ or the player moves more than 64 blocks away.
 A tip is one extra item of the payment the customer gave. Tips drop beside the customer.
 Trades completed entirely by automation do not earn tips. A spawner below Serving Streak I has a 0% tip chance.
 
-| Icon | Name | Description |
-| --- | --- | --- |
-| ![Serving Streak I icon](screenshots/serving_streak_1.png) | Serving Streak I | 25% chance to earn a tip on eligible trades. |
-| ![Serving Streak II icon](screenshots/serving_streak_2.png) | Serving Streak II | 50% chance to earn a tip on eligible trades. |
-| ![Serving Streak III icon](screenshots/serving_streak_3.png) | Serving Streak III | 75% chance to earn a tip on eligible trades. |
-| ![Serving Streak IV icon](screenshots/serving_streak_4.png) | Serving Streak IV | Guarantees a tip on every eligible trade. |
+| Icon | Name | Description                                                                  |
+| --- | --- |------------------------------------------------------------------------------|
+| ![Serving Streak I icon](screenshots/serving_streak_1.png) | Serving Streak I | 25% chance to earn a tip when serving an item to a customer.                 |
+| ![Serving Streak II icon](screenshots/serving_streak_2.png) | Serving Streak II | Good service.  50% chance to earn a tip when serving an item to a customer.  |
+| ![Serving Streak III icon](screenshots/serving_streak_3.png) | Serving Streak III | Great service!  75% chance to earn a tip when serving an item to a customer. |
+| ![Serving Streak IV icon](screenshots/serving_streak_4.png) | Serving Streak IV | You are on fire!  Guarantees a tip when serving an item to a customer.       |
 
 ### Levels and Leaderboards
 
