@@ -591,7 +591,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         output.putInt("scoreboardCustomersServed", numCustomersServed);
         output.putInt("scoreboardItemsWanted", totalItemsWanted);
         output.putInt("scoreboardCustomersGaveUp", numCustomersGaveUp);
-        output.putFloat("streakScore", streakScore);
+        output.putFloat("streakScore", getStreakScore());
         itemsServed.write(output.child("scoreboardItemsServed"));
         itemsCrafted.write(output.child("scoreboardItemsCrafted"));
     }
@@ -669,7 +669,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         numCustomersServed = input.getInt("scoreboardCustomersServed").orElse(0);
         totalItemsWanted = input.getInt("scoreboardItemsWanted").orElse(0);
         numCustomersGaveUp = input.getInt("scoreboardCustomersGaveUp").orElse(0);
-        streakScore = ServingStreakEffect.scoreAfter(input.getFloat("streakScore").orElse(0.0F), 0.0F);
+        streakScore = CustomersServices.config().servedStreakEnabled()
+                ? ServingStreakEffect.scoreAfter(input.getFloat("streakScore").orElse(0.0F), 0.0D)
+                : 0.0F;
         itemsServed.read(input.childOrEmpty("scoreboardItemsServed"));
         itemsCrafted.read(input.childOrEmpty("scoreboardItemsCrafted"));
     }
@@ -1743,21 +1745,27 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
 
     public void scoreboardAddCustomerServed() {
         numCustomersServed++;
-        changeStreakScore(0.2F);
+        changeStreakScore(CustomersServices.config().servedStreakIncrease());
         setChanged();
     }
 
     public void scoreboardAddCustomerGaveUp() {
         numCustomersGaveUp++;
-        changeStreakScore(-1.0F);
+        changeStreakScore(CustomersServices.config().servedStreakPenalty());
         setChanged();
     }
 
     public float getStreakScore() {
-        return streakScore;
+        return CustomersServices.config().servedStreakEnabled() ? streakScore : 0.0F;
     }
 
-    private void changeStreakScore(float change) {
+    private void changeStreakScore(double change) {
+        if (!CustomersServices.config().servedStreakEnabled()) {
+            if (streakScore != 0.0F) {
+                resetStreak();
+            }
+            return;
+        }
         float updated = ServingStreakEffect.scoreAfter(streakScore, change);
         if (updated != streakScore) {
             streakScore = updated;
@@ -1785,7 +1793,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int effectLevel = ServingStreakEffect.levelForScore(streakScore);
+        int effectLevel = ServingStreakEffect.levelForScore(getStreakScore());
         GlobalPos source = GlobalPos.of(serverLevel.dimension(), worldPosition);
         for (UUID playerId : playerIds) {
             if (!itemsServed.playerScores().containsKey(playerId)
@@ -1873,6 +1881,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
 
     public static void tick(Level level, BlockPos pos, BlockState state, CustomerSpawnerBlockEntity entity) {
         if (!LevelCUtils.isClientSide(level)) {
+            if (entity.streakScore != 0.0F && !CustomersServices.config().servedStreakEnabled()) {
+                entity.resetStreak();
+            }
             if (entity.reservationCleanupLoadTicks < RESERVATION_CLEANUP_LOAD_GRACE_TICKS) {
                 entity.reservationCleanupLoadTicks++;
             }

@@ -213,17 +213,6 @@ The progress bar shows every item currently
 requested, grouped by customer with yellow for normal customers, red for impatient customers,
 and green for casual customers.
 
-### Serving streaks and tips
-
-Serving every item a customer requests raises the spawner's serving streak. A customer who gives up lowers it.
-The streak has four levels, shown as an effect for nearby players who served or crafted items for that spawner.
-The effect is a visual indicator and has no other effect on the player. It clears when the spawner stops spawning
-or the player moves more than 64 blocks away.
-
-Higher streaks also increase the chance of a tip on each trade. At the maximum streak, every trade earns a tip:
-one extra item of the payment the customer gave. Tips drop beside the customer. Trades completed entirely by
-automation do not earn tips.
-
 ### Redstone and Customer Spawner
 
 Similar to a hopper, if the Customer Spawner block is in any mode other than Manual and

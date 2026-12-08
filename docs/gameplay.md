@@ -9,7 +9,7 @@ you and other players will be working within shifts that have a start and end.  
 will get a progress bar that shows the shift, a progress bar that ticks down to the
 end, and a heads up view of what all active customers want for that shift.
 
-![orders-in-progress-bar.png]({{ '/screenshots/orders-in-progress-bar.png' | relative_url }})
+![orders-in-progress-bar.png](screenshots/orders-in-progress-bar.png)
 
 At the end of a shift where at least one player or Automated system crafted or served an
 item, you and the other players will get a scoreboard showing how well you did. Automated
@@ -17,7 +17,27 @@ activity appears with redstone as its profile image. Along with the number of st
 for that shift, the scoreboard shows a green checkmark when you earned enough stars to pass
 the current level:
 
-![scoreboard.png]({{ '/screenshots/scoreboard.png' | relative_url }})
+![scoreboard.png](screenshots/scoreboard.png)
+
+### Serving streaks and tips
+
+Serving every item a customer requests raises the spawner's serving streak by 0.2 by default. A customer who
+gives up lowers it by 2.0. The [configuration](configuration.md) lets you change both amounts or disable
+streaks and tips.
+
+The streak has four levels, shown as an effect for nearby players who served or crafted items for that spawner.
+The effect is a visual indicator and has no other effect on the player. It clears when the spawner stops spawning
+or the player moves more than 64 blocks away.
+
+A tip is one extra item of the payment the customer gave. Tips drop beside the customer.
+Trades completed entirely by automation do not earn tips. A spawner below Serving Streak I has a 0% tip chance.
+
+| Icon | Name | Description |
+| --- | --- | --- |
+| ![Serving Streak I icon](screenshots/serving_streak_1.png) | Serving Streak I | 25% chance to earn a tip on eligible trades. |
+| ![Serving Streak II icon](screenshots/serving_streak_2.png) | Serving Streak II | 50% chance to earn a tip on eligible trades. |
+| ![Serving Streak III icon](screenshots/serving_streak_3.png) | Serving Streak III | 75% chance to earn a tip on eligible trades. |
+| ![Serving Streak IV icon](screenshots/serving_streak_4.png) | Serving Streak IV | Guarantees a tip on every eligible trade. |
 
 ### Levels and Leaderboards
 
@@ -31,11 +51,11 @@ You can configure up to eight levels in the Customer Spawner UI. Each level has 
 inventory of items customers want to buy, maximum number of customers, enabled appearances,
 and number of stars required to pass the level.
 
-![level1.png]({{ '/screenshots/level1.png' | relative_url }})
+![level1.png](screenshots/level1.png)
 
-![level2.png]({{ '/screenshots/level2.png' | relative_url }})
+![level2.png](screenshots/level2.png)
 
-![level3.png]({{ '/screenshots/level3.png' | relative_url }})
+![level3.png](screenshots/level3.png)
 
 Use earlier levels for simpler shifts with fewer item options, easier items to craft, and
 fewer customers. Later levels can increase the variety and complexity of requested items
@@ -50,12 +70,12 @@ and player. Place a Customer Leaderboard in your build so players can see how th
 are doing. It shows the stars each player earned for a level and a green checkmark when that
 player has passed the level.
 
-![leaderboard-block.png]({{ '/screenshots/leaderboard-block.png' | relative_url }})
+![leaderboard-block.png](screenshots/leaderboard-block.png)
 
-![leaderboard.png]({{ '/screenshots/leaderboard.png' | relative_url }})
+![leaderboard.png](screenshots/leaderboard.png)
 
 Craft a Customer Leaderboard with stripped logs around an iron ingot, paper, emerald, and
 ink sac.
 
-![leaderboard-crafting.png]({{ '/screenshots/leaderboard-crafting.png' | relative_url }})
+![leaderboard-crafting.png](screenshots/leaderboard-crafting.png)
 

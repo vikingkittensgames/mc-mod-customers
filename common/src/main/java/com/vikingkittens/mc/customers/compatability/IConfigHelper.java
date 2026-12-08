@@ -15,6 +15,12 @@ public interface IConfigHelper {
 
     int customerGiveUpSeconds();
 
+    boolean servedStreakEnabled();
+
+    double servedStreakIncrease();
+
+    double servedStreakPenalty();
+
     boolean buildCommandsEnabled();
 
     boolean quickSellEnabled();

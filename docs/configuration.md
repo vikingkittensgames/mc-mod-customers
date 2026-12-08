@@ -13,6 +13,9 @@ title: Configuration
 | Max Leaderboard Distance | `maxLeaderboardDistance` | Sets the maximum distance in blocks between a Customer Spawner and the Customer Leaderboard where its shift scores are saved. | `64` |
 | Maximum Customers | `maxCustomers` | Sets the maximum number of customers that each Customer Spawner tries to keep spawned. | `4`     |
 | Customer Give Up Seconds | `customerGiveUpSeconds` | Sets how many seconds a customer waits without completing a trade before giving up and leaving. | `120`   |
+| Served Streak Enabled | `servedStreakEnabled` | Enables streak scores, their visual effects, and tips. | `true` |
+| Served Streak Increase | `servedStreakIncrease` | Adds this nonnegative amount when a customer is fully served. | `0.2` |
+| Served Streak Penalty | `servedStreakPenalty` | Adds this nonpositive amount when a customer gives up. | `-2.0` |
 | Enable Build Commands | `enableBuildCommands` | Enables the customer and supplier build inspection commands. | `false` |
 | Enable Quick Sell | `enableQuickSell` | Enables selling directly to a customer by right-clicking while holding enough of a wanted item in the main hand. | `true` |
 | Customers are Invulnerable | `customersAreInvulnerable` | Prevents customers, their pets, and suppliers from taking damage. | `true` |

@@ -1,5 +1,7 @@
 package com.vikingkittens.mc.customers.compatability;
 
+import com.vikingkittens.mc.customers.config.CustomersConfig;
+
 public final class VanillaConfigHelper implements IConfigHelper {
     @Override
     public boolean customerSpawnerRecipeEnabled() {
@@ -34,6 +36,21 @@ public final class VanillaConfigHelper implements IConfigHelper {
     @Override
     public int customerGiveUpSeconds() {
         return 120;
+    }
+
+    @Override
+    public boolean servedStreakEnabled() {
+        return CustomersConfig.DEFAULT.servedStreakEnabled();
+    }
+
+    @Override
+    public double servedStreakIncrease() {
+        return CustomersConfig.DEFAULT.servedStreakIncrease();
+    }
+
+    @Override
+    public double servedStreakPenalty() {
+        return CustomersConfig.DEFAULT.servedStreakPenalty();
     }
 
     @Override

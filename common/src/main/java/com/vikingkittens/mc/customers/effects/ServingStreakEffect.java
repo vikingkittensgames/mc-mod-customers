@@ -24,8 +24,9 @@ public class ServingStreakEffect extends MobEffect {
         super(MobEffectCategory.BENEFICIAL, 0xF6C75A);
     }
 
-    public static float scoreAfter(float current, float change) {
-        return Mth.clamp(Math.round((current + change) * 5.0F) / 5.0F, 0.0F, 4.0F);
+    public static float scoreAfter(float current, double change) {
+        double score = Mth.clamp(current + change, 0.0D, 4.0D);
+        return Math.round(score * 1_000_000.0D) / 1_000_000.0F;
     }
 
     public static int levelForScore(float score) {
@@ -33,7 +34,7 @@ public class ServingStreakEffect extends MobEffect {
     }
 
     public static boolean shouldTip(float score, float roll) {
-        return score > 0.0F && roll <= score / 4.0F;
+        return roll < levelForScore(score) / 4.0F;
     }
 
     public static void setSource(ServerPlayer player, GlobalPos source, int level) {

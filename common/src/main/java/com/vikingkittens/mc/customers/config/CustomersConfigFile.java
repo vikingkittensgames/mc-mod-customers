@@ -47,6 +47,12 @@ public final class CustomersConfigFile {
                 positiveIntValue(properties, CustomersConfig.MAX_CUSTOMERS, CustomersConfig.DEFAULT.defaultMaxCustomers()),
                 positiveIntValue(properties, CustomersConfig.CUSTOMER_GIVE_UP_SECONDS,
                         CustomersConfig.DEFAULT.customerGiveUpSeconds()),
+                booleanValue(properties, CustomersConfig.SERVED_STREAK_ENABLED,
+                        CustomersConfig.DEFAULT.servedStreakEnabled()),
+                doubleValue(properties, CustomersConfig.SERVED_STREAK_INCREASE,
+                        CustomersConfig.DEFAULT.servedStreakIncrease(), 0.0D, 4.0F),
+                doubleValue(properties, CustomersConfig.SERVED_STREAK_PENALTY,
+                        CustomersConfig.DEFAULT.servedStreakPenalty(), -4.0F, 0.0D),
                 booleanValue(properties, CustomersConfig.ENABLE_BUILD_COMMANDS,
                         CustomersConfig.DEFAULT.buildCommandsEnabled()),
                 booleanValue(properties, CustomersConfig.ENABLE_QUICK_SELL, CustomersConfig.DEFAULT.quickSellEnabled()),
@@ -78,6 +84,15 @@ public final class CustomersConfigFile {
         }
     }
 
+    private static double doubleValue(Properties properties, String key, double defaultValue, double min, double max) {
+        try {
+            double value = Double.parseDouble(properties.getProperty(key, ""));
+            return value >= min && value <= max ? value : defaultValue;
+        } catch (NumberFormatException ignored) {
+            return defaultValue;
+        }
+    }
+
     private static String defaultContents() {
         return """
                 # Whether the customer spawner block recipe is enabled.
@@ -94,6 +109,9 @@ public final class CustomersConfigFile {
                 maxCustomers = 4
                 # Range: > 1
                 customerGiveUpSeconds = 120
+                servedStreakEnabled = true
+                servedStreakIncrease = 0.2
+                servedStreakPenalty = -2.0
                 enableBuildCommands = false
                 enableQuickSell = true
                 # Prevent customers, their pets, and suppliers from taking damage.

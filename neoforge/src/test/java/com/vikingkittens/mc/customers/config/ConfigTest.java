@@ -26,6 +26,13 @@ class ConfigTest {
     }
 
     @Test
+    void servedStreakConfigUsesTheSharedDefaults() {
+        assertEquals(true, Config.SERVED_STREAK_ENABLED.getDefault());
+        assertEquals(0.2D, Config.SERVED_STREAK_INCREASE.getDefault());
+        assertEquals(-2.0D, Config.SERVED_STREAK_PENALTY.getDefault());
+    }
+
+    @Test
     void buildCommandsAreDisabledByDefault() {
         assertEquals(false, Config.ENABLE_BUILD_COMMANDS.getDefault());
     }

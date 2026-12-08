@@ -24,6 +24,9 @@ class CustomersConfigFileTest {
                 maxLeaderboardDistance = 32
                 maxCustomers = 8
                 customerGiveUpSeconds = 90
+                servedStreakEnabled = false
+                servedStreakIncrease = 0.15
+                servedStreakPenalty = -0.75
                 enableBuildCommands = true
                 enableQuickSell = true
                 customersAreInvulnerable = false
@@ -40,6 +43,9 @@ class CustomersConfigFileTest {
         assertEquals(32, config.maxLeaderboardDistance());
         assertEquals(8, config.defaultMaxCustomers());
         assertEquals(90, config.customerGiveUpSeconds());
+        assertEquals(false, config.servedStreakEnabled());
+        assertEquals(0.15D, config.servedStreakIncrease());
+        assertEquals(-0.75D, config.servedStreakPenalty());
         assertEquals(true, config.buildCommandsEnabled());
         assertEquals(true, config.quickSellEnabled());
         assertEquals(false, config.customersAreInvulnerable());
@@ -55,6 +61,9 @@ class CustomersConfigFileTest {
                 maxCounterDistance = 0
                 maxLeaderboardDistance = not-a-number
                 enableQuickSell = not-a-boolean
+                servedStreakEnabled = not-a-boolean
+                servedStreakIncrease = NaN
+                servedStreakPenalty = 0.5
                 """);
 
         assertEquals(CustomersConfig.DEFAULT, config);

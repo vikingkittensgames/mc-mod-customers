@@ -259,6 +259,8 @@ container capability.
 
 `IConfigHelper` exposes validated behavior values to shared code. Each loader implementation reads its own native config spec; only loader
 entrypoints register those specs with their loader lifecycle.
+The shared serving streak settings use a boolean and two decimal score deltas. On Minecraft 1.21.1,
+Fabric reads them from the shared config file and NeoForge uses its native config spec.
 Shared-bound gameplay callers obtain numeric configuration through `CustomersServices.config()`. Loader-native config classes remain confined
 to provider implementations and loader-only registration or condition code.
 Boolean command, interaction, recipe-condition, and entity-protection decisions also use `IConfigHelper`. NeoForge's native `Config` is referenced only by its

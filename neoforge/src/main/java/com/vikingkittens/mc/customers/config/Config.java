@@ -39,6 +39,20 @@ public class Config {
             .defineInRange(CustomersConfig.CUSTOMER_GIVE_UP_SECONDS, CustomersConfig.DEFAULT.customerGiveUpSeconds(), 1,
                     Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.BooleanValue SERVED_STREAK_ENABLED = BUILDER
+            .comment("Enable serving streaks and tips.")
+            .define(CustomersConfig.SERVED_STREAK_ENABLED, CustomersConfig.DEFAULT.servedStreakEnabled());
+
+    public static final ModConfigSpec.DoubleValue SERVED_STREAK_INCREASE = BUILDER
+            .comment("Streak score added when a customer is fully served.")
+            .defineInRange(CustomersConfig.SERVED_STREAK_INCREASE, CustomersConfig.DEFAULT.servedStreakIncrease(),
+                    0.0D, 4.0F);
+
+    public static final ModConfigSpec.DoubleValue SERVED_STREAK_PENALTY = BUILDER
+            .comment("Streak score change when a customer gives up. This value is zero or negative.")
+            .defineInRange(CustomersConfig.SERVED_STREAK_PENALTY, CustomersConfig.DEFAULT.servedStreakPenalty(),
+                    -4.0F, 0.0D);
+
     public static final ModConfigSpec.BooleanValue ENABLE_BUILD_COMMANDS = BUILDER
             .define(CustomersConfig.ENABLE_BUILD_COMMANDS, CustomersConfig.DEFAULT.buildCommandsEnabled());
 

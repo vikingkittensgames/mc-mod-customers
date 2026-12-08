@@ -42,6 +42,9 @@ public final class CustomersFabricCompatibility implements IConfigHelper, IPlatf
     @Override public int maxLeaderboardDistance() { return CONFIG.maxLeaderboardDistance(); }
     @Override public int defaultMaxCustomers() { return CONFIG.defaultMaxCustomers(); }
     @Override public int customerGiveUpSeconds() { return CONFIG.customerGiveUpSeconds(); }
+    @Override public boolean servedStreakEnabled() { return CONFIG.servedStreakEnabled(); }
+    @Override public double servedStreakIncrease() { return CONFIG.servedStreakIncrease(); }
+    @Override public double servedStreakPenalty() { return CONFIG.servedStreakPenalty(); }
     @Override public boolean buildCommandsEnabled() { return CONFIG.buildCommandsEnabled(); }
     @Override public boolean quickSellEnabled() { return CONFIG.quickSellEnabled(); }
     @Override public boolean customersAreInvulnerable() { return CONFIG.customersAreInvulnerable(); }

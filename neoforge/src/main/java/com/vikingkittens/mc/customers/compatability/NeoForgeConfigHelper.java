@@ -39,6 +39,21 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
     }
 
     @Override
+    public boolean servedStreakEnabled() {
+        return Config.SERVED_STREAK_ENABLED.get();
+    }
+
+    @Override
+    public double servedStreakIncrease() {
+        return Config.SERVED_STREAK_INCREASE.get();
+    }
+
+    @Override
+    public double servedStreakPenalty() {
+        return Config.SERVED_STREAK_PENALTY.get();
+    }
+
+    @Override
     public boolean buildCommandsEnabled() {
         return Config.ENABLE_BUILD_COMMANDS.get();
     }

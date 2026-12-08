@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.vikingkittens.mc.customers.MinecraftTestBootstrap;
+import com.vikingkittens.mc.customers.compatability.CustomersServices;
+import com.vikingkittens.mc.customers.compatability.IConfigHelper;
 import com.vikingkittens.mc.customers.compatability.ItemStackCUtils;
 import com.vikingkittens.mc.customers.compatability.persistence.DataReader;
 import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
@@ -48,7 +50,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,6 +72,12 @@ class CustomerSpawnerBlockEntityTest {
             source.scoreboardAddCustomerServed();
         }
         assertEquals(1.0F, source.getStreakScore());
+        for (int index = 0; index < 10; index++) {
+            source.scoreboardAddCustomerServed();
+        }
+        assertEquals(3.0F, source.getStreakScore());
+        source.scoreboardAddCustomerGaveUp();
+        assertEquals(1.0F, source.getStreakScore());
         source.scoreboardAddCustomerGaveUp();
         assertEquals(0.0F, source.getStreakScore());
         source.scoreboardAddCustomerServed();
@@ -77,6 +87,41 @@ class CustomerSpawnerBlockEntityTest {
         TestCustomerSpawnerBlockEntity restored = new TestCustomerSpawnerBlockEntity(type, state);
         restored.loadFrom(tag);
         assertEquals(0.2F, restored.getStreakScore());
+    }
+
+    @Test
+    void usesConfiguredStreakChangesAndClearsDisabledScores() {
+        BlockEntityType<?> type = mock(BlockEntityType.class);
+        BlockState state = mock(BlockState.class);
+        when(type.isValid(state)).thenReturn(true);
+        TestCustomerSpawnerBlockEntity source = new TestCustomerSpawnerBlockEntity(type, state);
+        TestCustomerSpawnerBlockEntity restored = new TestCustomerSpawnerBlockEntity(type, state);
+        IConfigHelper config = mock(IConfigHelper.class);
+        when(config.defaultMaxCustomers()).thenReturn(4);
+        when(config.servedStreakEnabled()).thenReturn(true);
+        when(config.servedStreakIncrease()).thenReturn(0.15D);
+        when(config.servedStreakPenalty()).thenReturn(-0.25D);
+
+        try (var services = mockStatic(CustomersServices.class, CALLS_REAL_METHODS)) {
+            services.when(CustomersServices::config).thenReturn(config);
+            source.scoreboardAddCustomerServed();
+            source.scoreboardAddCustomerServed();
+            assertEquals(0.3F, source.getStreakScore());
+            source.scoreboardAddCustomerGaveUp();
+            assertEquals(0.05F, source.getStreakScore());
+            CompoundTag tag = new CompoundTag();
+            source.saveTo(tag);
+
+            when(config.servedStreakEnabled()).thenReturn(false);
+            restored.loadFrom(tag);
+            assertEquals(0.0F, restored.getStreakScore());
+            source.scoreboardAddCustomerServed();
+            assertEquals(0.0F, source.getStreakScore());
+
+            when(config.servedStreakEnabled()).thenReturn(true);
+            assertEquals(0.0F, restored.getStreakScore());
+            assertEquals(0.0F, source.getStreakScore());
+        }
     }
 
     @Test
