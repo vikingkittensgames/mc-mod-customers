@@ -2,17 +2,28 @@ package com.vikingkittens.mc.customers.client.customer;
 
 import dev.architectury.networking.NetworkManager;
 
+import net.minecraft.client.Minecraft;
+
 import com.vikingkittens.mc.customers.common.BlockBreakConfirmationPromptPayload;
 import com.vikingkittens.mc.customers.customer.CustomerCounterMarkersPayload;
 import com.vikingkittens.mc.customers.customer.CustomerLeaderboardOpenPayload;
 import com.vikingkittens.mc.customers.customer.CustomerShiftFinishedPayload;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerPetDataPayload;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerSnapshotPayload;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPetsDataPayload;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPetsMenu;
 
 public final class CustomersClientNetworking {
     private CustomersClientNetworking() {}
 
     public static void initialize() {
+        NetworkManager.registerReceiver(NetworkManager.s2c(), CustomerAddonPetsDataPayload.TYPE,
+                CustomerAddonPetsDataPayload.STREAM_CODEC, (payload, context) -> context.queue(() -> {
+                    var player = Minecraft.getInstance().player;
+                    if (player != null && player.containerMenu instanceof CustomerAddonPetsMenu menu) {
+                        menu.applyPetData(payload);
+                    }
+                }));
         NetworkManager.registerReceiver(NetworkManager.s2c(), CustomerSpawnerPetDataPayload.TYPE,
                 CustomerSpawnerPetDataPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() ->

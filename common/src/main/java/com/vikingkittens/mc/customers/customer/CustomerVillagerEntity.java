@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -238,9 +239,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
 
                     customer.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnerPos), MobSpawnType.COMMAND, null);
 
-                    serverLevel.addFreshEntity(customer);
-
-                    return customer;
+                    return serverLevel.addFreshEntity(customer) ? customer : null;
                 }
             }
         }
@@ -415,9 +414,11 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 }
             }
             boolean isPetItem = false;
+            CustomerSpawnerBlockEntity source = null;
             if (spawnerPos != null
                     && level().getBlockEntity(spawnerPos)
                             instanceof CustomerSpawnerBlockEntity spawner) {
+                source = spawner;
                 isPetItem = spawner.isPetItem(getUUID(), offer.getCostA());
                 spawner.playPetLove(getUUID(), offer.getCostA());
                 for (CustomerPickupCounterBlockEntity.StoredStack consumed
@@ -430,6 +431,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
             }
             emitServedEvents(
                     serverLevel,
+                    source,
                     paymentOwner,
                     offer,
                     payment,
@@ -1178,7 +1180,9 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 );
                 playHappy();
                 boolean isPetItem = false;
+                CustomerSpawnerBlockEntity source = null;
                 if (level().getBlockEntity(spawnerPos) instanceof CustomerSpawnerBlockEntity spawner) {
+                    source = spawner;
                     isPetItem = spawner.isPetItem(getUUID(), offer.getCostA());
                     spawner.playPetLove(getUUID(), offer.getCostA());
                     spawner.scoreboardAddItemsServed(
@@ -1192,6 +1196,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 if (level() instanceof ServerLevel serverLevel) {
                     emitServedEvents(
                             serverLevel,
+                            source,
                             tradingPlayer.getUUID(),
                             offer,
                             offer.assemble(),
@@ -1213,6 +1218,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
 
     private void emitServedEvents(
             ServerLevel serverLevel,
+            @Nullable CustomerSpawnerBlockEntity spawner,
             @Nullable UUID playerId,
             MerchantOffer offer,
             ItemStack payment,
@@ -1222,7 +1228,9 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
         ResourceLocation customerProfession = serverLevel.registryAccess()
                 .registryOrThrow(Registries.VILLAGER_PROFESSION)
                 .getKey(getVillagerData().getProfession());
-        CustomerEvents.ITEM_SERVED.invoker().accept(new CustomerEvents.ItemServed(
+        Consumer<CustomerEvents.CustomerEvent> publish =
+                spawner == null ? CustomerEvents::publish : spawner::publishEvent;
+        publish.accept(new CustomerEvents.ItemServed(
                 serverLevel,
                 spawnerPos,
                 getSpawnerMode().orElse(null),
@@ -1234,7 +1242,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 isPetItem
         ));
         for (UUID newServingPlayerId : newServingPlayerIds) {
-            CustomerEvents.CUSTOMER_SERVED.invoker().accept(new CustomerEvents.CustomerServed(
+            publish.accept(new CustomerEvents.CustomerServed(
                     serverLevel,
                     spawnerPos,
                     getSpawnerMode().orElse(null),

@@ -27,11 +27,15 @@ The position may be null. The preset is the spawner's namespaced resource ID, su
 `customers:cookies_and_milk`. It is null when the spawner is unavailable or has no preset ID. Customer payloads also
 provide `spawnerMode()`, which may be null. `ItemStack` accessors return copies.
 
+A Customer Spawner also delivers each of its events to its connected addons. Addons can override
+`CustomerAddonBlockEntity.onCustomerEvent` to handle the events they need, including through addon chains.
+
 All matching advancement triggers accept an optional `preset` string. It matches the event's preset
 ID exactly and can be combined with `spawner_location` and the other trigger properties.
 
 | Event field and payload | When it fires | Additional payload accessors |
 | --- | --- | --- |
+| `CustomerEvents.CUSTOMER_SPAWNED` / `CustomerSpawned` | A Customer Spawner successfully spawns and initializes a customer. | `customer()` (CustomerVillagerEntity). |
 | `CustomerEvents.ITEM_SERVED` / `ItemServed` | A requested item transaction with a customer completes. | `playerId()` (nullable UUID), `customerId()` (UUID), `customerProfession()` (ResourceLocation), `servedItem()` and `costItem()` (ItemStack), `isPetItem()` (boolean). |
 | `CustomerEvents.CUSTOMER_SERVED` / `CustomerServed` | A player completes service for a customer. | `playerId()` (nullable UUID), `customerId()` (UUID), `customerProfession()` (ResourceLocation), `servedItem()` and `costItem()` (ItemStack), `isPetItem()` (boolean). |
 | `CustomerEvents.SHIFT_FINISHED` / `ShiftFinished` | A customer shift ends and its results are calculated. | `activeLevel()` (int), `percentage()` (float score), `totalCustomers()`, `numCustomersServed()`, `numCustomersGaveUp()`, `totalItemsWanted()`, `automatedItemsCrafted()`, `automatedItemsServed()` (ints), `playerItemsCrafted()` and `playerItemsServed()` (maps from player UUID to count). |

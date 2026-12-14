@@ -10,14 +10,12 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.client.common.AppearanceListWidget;
 import com.vikingkittens.mc.customers.client.common.IconsScaleControl;
-import com.vikingkittens.mc.customers.client.common.LoadingWidget;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerBlockEntity;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerBlockMenu;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerLevelSettings;
@@ -53,13 +51,8 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
     private static final int PET_PANEL_TITLE_Y = 8;
     private static final int PET_PANEL_LIST_X = 8;
     private static final int PET_PANEL_ALL_Y = 24;
-    private static final int PET_PANEL_LIST_Y = 42;
     private static final int PET_PANEL_LIST_WIDTH = 124;
-    private static final int PET_PANEL_LIST_HEIGHT = 172;
-    private static final int PET_PANEL_ROW_HEIGHT = 18;
-    private static final int PET_PANEL_CHECKBOX_SIZE = 10;
-    private static final int PET_PANEL_SCROLLBAR_WIDTH = 4;
-    private static final int PET_PANEL_SCROLL_AMOUNT = 18;
+    private static final int PET_PANEL_LIST_HEIGHT = 190;
     private static final int AVOID_LABEL_X = 241;
     private static final int AVOID_ICON_X = 252;
     private static final int AVOID_ICON_Y = 65;
@@ -77,8 +70,7 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
     private static final ResourceLocation MANUAL_COST = texture("cost");
     private static final ResourceLocation AUTOMATIC_COST = texture("costauto");
     private static final ResourceLocation LOCK_SMALL = texture("lock_small");
-    private final LoadingWidget loadingPets =
-            new LoadingWidget(Component.translatable("screen.customers.customer_spawner.loading_pets"));
+    private final CustomerPetList petList;
     private ModeButton modeButton;
     private TextureButton decrementLevelButton;
     private TextureButton incrementLevelButton;
@@ -86,7 +78,6 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
     private EditBox maxCustomers;
     private EditBox petPercentage;
     private boolean petPanelOpen;
-    private int petScrollOffset;
     private int lastSelectedLevel;
     private ManualCostButton manualCostButton;
 
@@ -99,6 +90,15 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
         imageWidth = TEXTURE_WIDTH;
         imageHeight = 222;
         inventoryLabelY = 128;
+        petList = new CustomerPetList(
+                menu::arePetsLoaded,
+                () -> menu.getPetTypes().size(),
+                row -> new CustomerPetList.Entry(
+                        menu.getPetTypeName(row), menu.getPetTypeFood(row), menu.isPetTypeEnabled(row)),
+                () -> send(menu.petTypesAllButtonId()),
+                row -> send(menu.petTypeButtonId(row)),
+                row -> send(menu.petTypeFoodButtonId(row))
+        );
     }
 
     @Override
@@ -109,6 +109,8 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
             leftPos -= PET_PANEL_SHIFT;
         }
         menu.setPetFoodCostSlotVisible(petPanelOpen);
+        petList.setBounds(getPetPanelX() + PET_PANEL_LIST_X, topPos + PET_PANEL_ALL_Y,
+                PET_PANEL_LIST_WIDTH, PET_PANEL_LIST_HEIGHT, PET_PANEL_LIST_WIDTH);
         lastSelectedLevel = menu.getSelectedLevel();
         manualCostButton = addRenderableWidget(new ManualCostButton(
                 leftPos + MANUAL_COST_TOGGLE_X,
@@ -232,7 +234,7 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
 
         if (lastSelectedLevel != menu.getSelectedLevel()) {
             lastSelectedLevel = menu.getSelectedLevel();
-            petScrollOffset = 0;
+            petList.resetScroll();
         }
     }
 
@@ -384,14 +386,16 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
         renderTooltip(graphics, mouseX, mouseY);
         renderAutomaticCostTooltip(graphics, mouseX, mouseY);
         renderAvoidBlockTooltip(graphics, mouseX, mouseY);
-        renderPetFoodTooltip(graphics, mouseX, mouseY);
+        if (petPanelOpen) {
+            petList.renderFoodTooltip(graphics, font, mouseX, mouseY);
+        }
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256 && petPanelOpen) {
             petPanelOpen = false;
-            petScrollOffset = 0;
+            petList.resetScroll();
             rebuildWidgets();
             return true;
         }
@@ -402,11 +406,11 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isHoveringPetsLabel(mouseX, mouseY)) {
             petPanelOpen = !petPanelOpen;
-            petScrollOffset = 0;
+            petList.resetScroll();
             rebuildWidgets();
             return true;
         }
-        if (button == 0 && petPanelOpen && clickPetPanel(mouseX, mouseY)) {
+        if (petPanelOpen && petList.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -414,12 +418,7 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (petPanelOpen && isInPetPanelList(mouseX, mouseY)) {
-            petScrollOffset = Mth.clamp(
-                    petScrollOffset - (int)Math.signum(scrollY) * PET_PANEL_SCROLL_AMOUNT,
-                    0,
-                    getMaxPetScrollOffset()
-            );
+        if (petPanelOpen && petList.mouseScrolled(mouseX, mouseY, scrollY)) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -435,21 +434,6 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
         }
         ItemStack avoidBlockItem = menu.getAvoidBlockItem();
         graphics.renderTooltip(font, avoidBlockItem, mouseX, mouseY);
-    }
-
-    private void renderPetFoodTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (!petPanelOpen || !isInPetPanelList(mouseX, mouseY)) {
-            return;
-        }
-        int row = ((int)mouseY - topPos - PET_PANEL_LIST_Y + petScrollOffset) / PET_PANEL_ROW_HEIGHT;
-        if (row < 0 || row >= menu.getPetTypes().size()) {
-            return;
-        }
-        int foodIconX = getPetPanelX() + PET_PANEL_LIST_X + PET_PANEL_CHECKBOX_SIZE + 4;
-        int foodIconY = topPos + PET_PANEL_LIST_Y + row * PET_PANEL_ROW_HEIGHT - petScrollOffset + 1;
-        if (mouseX >= foodIconX && mouseX < foodIconX + 16 && mouseY >= foodIconY && mouseY < foodIconY + 16) {
-            graphics.renderTooltip(font, menu.getPetTypeFood(row), mouseX, mouseY);
-        }
     }
 
     private List<Component> appearanceNames() {
@@ -528,109 +512,7 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
                 0x404040,
                 false
         );
-        if (!menu.arePetsLoaded()) {
-            int centerX = panelX + PET_PANEL_WIDTH / 2;
-            int centerY = topPos + PET_PANEL_HEIGHT / 2 - 12;
-            loadingPets.render(graphics, font, centerX, centerY);
-            return;
-        }
-        renderPetCheckbox(
-                graphics,
-                menu.areAllPetTypesEnabled(),
-                panelX + PET_PANEL_LIST_X,
-                topPos + PET_PANEL_ALL_Y
-        );
-        graphics.drawString(
-                font,
-                Component.translatable("screen.customers.customer_spawner.all"),
-                panelX + PET_PANEL_LIST_X + PET_PANEL_CHECKBOX_SIZE + 4,
-                topPos + PET_PANEL_ALL_Y + (PET_PANEL_CHECKBOX_SIZE - font.lineHeight) / 2,
-                0x000000,
-                false
-        );
-        int listX = panelX + PET_PANEL_LIST_X;
-        int listY = topPos + PET_PANEL_LIST_Y;
-        graphics.enableScissor(
-                listX,
-                listY,
-                listX + PET_PANEL_LIST_WIDTH,
-                listY + PET_PANEL_LIST_HEIGHT
-        );
-        for (int index = 0; index < menu.getPetTypes().size(); index++) {
-            int rowY = listY + index * PET_PANEL_ROW_HEIGHT - petScrollOffset;
-            renderPetTypeRow(graphics, index, listX, rowY);
-        }
-        graphics.disableScissor();
-        renderPetPanelScrollbar(graphics, listX, listY);
-    }
-
-    private void renderPetTypeRow(GuiGraphics graphics, int index, int x, int y) {
-        int checkboxY = y + (PET_PANEL_ROW_HEIGHT - PET_PANEL_CHECKBOX_SIZE) / 2;
-        renderPetCheckbox(graphics, menu.isPetTypeEnabled(index), x, checkboxY);
-        graphics.renderItem(menu.getPetTypeFood(index), x + PET_PANEL_CHECKBOX_SIZE + 4, y + 1);
-        graphics.drawString(
-                font,
-                menu.getPetTypeName(index),
-                x + PET_PANEL_CHECKBOX_SIZE + 24,
-                y + (PET_PANEL_ROW_HEIGHT - font.lineHeight) / 2,
-                0x000000,
-                false
-        );
-    }
-
-    private void renderPetCheckbox(GuiGraphics graphics, boolean selected, int x, int y) {
-        graphics.fill(x, y, x + PET_PANEL_CHECKBOX_SIZE, y + PET_PANEL_CHECKBOX_SIZE, 0xFF000000);
-        graphics.fill(x + 1, y + 1, x + PET_PANEL_CHECKBOX_SIZE - 1, y + PET_PANEL_CHECKBOX_SIZE - 1, 0xFFFFFFFF);
-        if (selected) {
-            graphics.fill(x + 3, y + 3, x + PET_PANEL_CHECKBOX_SIZE - 3, y + PET_PANEL_CHECKBOX_SIZE - 3, 0xFF000000);
-        }
-    }
-
-    private void renderPetPanelScrollbar(GuiGraphics graphics, int listX, int listY) {
-        int maxScrollOffset = getMaxPetScrollOffset();
-        if (maxScrollOffset <= 0) {
-            return;
-        }
-        int scrollbarX = listX + PET_PANEL_LIST_WIDTH - PET_PANEL_SCROLLBAR_WIDTH;
-        graphics.fill(
-                scrollbarX,
-                listY,
-                scrollbarX + PET_PANEL_SCROLLBAR_WIDTH,
-                listY + PET_PANEL_LIST_HEIGHT,
-                0x66000000
-        );
-        int thumbHeight = Math.max(12, PET_PANEL_LIST_HEIGHT * PET_PANEL_LIST_HEIGHT / getPetPanelContentHeight());
-        int thumbY = listY + (PET_PANEL_LIST_HEIGHT - thumbHeight) * petScrollOffset / maxScrollOffset;
-        graphics.fill(
-                scrollbarX,
-                thumbY,
-                scrollbarX + PET_PANEL_SCROLLBAR_WIDTH,
-                thumbY + thumbHeight,
-                0xFF404040
-        );
-    }
-
-    private boolean clickPetPanel(double mouseX, double mouseY) {
-        if (!menu.arePetsLoaded()) {
-            return true;
-        }
-        if (isInPetPanelAll(mouseX, mouseY)) {
-            send(menu.petTypesAllButtonId());
-            return true;
-        }
-        if (!isInPetPanelList(mouseX, mouseY)) {
-            return false;
-        }
-        int row = ((int)mouseY - topPos - PET_PANEL_LIST_Y + petScrollOffset) / PET_PANEL_ROW_HEIGHT;
-        if (row >= 0 && row < menu.getPetTypes().size()) {
-            int foodX = getPetPanelX() + PET_PANEL_LIST_X + PET_PANEL_CHECKBOX_SIZE + 4;
-            int rowY = topPos + PET_PANEL_LIST_Y + row * PET_PANEL_ROW_HEIGHT - petScrollOffset;
-            send(mouseX >= foodX && mouseX < foodX + 16 && mouseY >= rowY + 1 && mouseY < rowY + 17
-                    ? menu.petTypeFoodButtonId(row)
-                    : menu.petTypeButtonId(row));
-            return true;
-        }
-        return false;
+        petList.render(graphics, font);
     }
 
     private boolean isHoveringPetsLabel(double mouseX, double mouseY) {
@@ -641,32 +523,8 @@ public class CustomerSpawnerBlockScreen extends AbstractContainerScreen<Customer
                 mouseY < topPos + 64;
     }
 
-    private boolean isInPetPanelList(double mouseX, double mouseY) {
-        int panelX = getPetPanelX();
-        return mouseX >= panelX + PET_PANEL_LIST_X &&
-                mouseX < panelX + PET_PANEL_LIST_X + PET_PANEL_LIST_WIDTH &&
-                mouseY >= topPos + PET_PANEL_LIST_Y &&
-                mouseY < topPos + PET_PANEL_LIST_Y + PET_PANEL_LIST_HEIGHT;
-    }
-
-    private boolean isInPetPanelAll(double mouseX, double mouseY) {
-        int panelX = getPetPanelX();
-        return mouseX >= panelX + PET_PANEL_LIST_X &&
-                mouseX < panelX + PET_PANEL_LIST_X + PET_PANEL_LIST_WIDTH &&
-                mouseY >= topPos + PET_PANEL_ALL_Y &&
-                mouseY < topPos + PET_PANEL_ALL_Y + PET_PANEL_ROW_HEIGHT;
-    }
-
     private int getPetPanelX() {
         return leftPos + imageWidth + PET_PANEL_GAP;
-    }
-
-    private int getMaxPetScrollOffset() {
-        return Math.max(0, getPetPanelContentHeight() - PET_PANEL_LIST_HEIGHT);
-    }
-
-    private int getPetPanelContentHeight() {
-        return menu.getPetTypes().size() * PET_PANEL_ROW_HEIGHT;
     }
 
     private void send(int id) {

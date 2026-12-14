@@ -1,0 +1,7 @@
+{
+  "parent": "customers:block/customer_addon",
+  "textures": {
+    "top": "customers:block/spawner_addon_disconnected",
+    "bottom": "customers:block/spawner_addon_disconnected"
+  }
+}

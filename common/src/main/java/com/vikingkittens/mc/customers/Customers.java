@@ -17,6 +17,7 @@ import com.vikingkittens.mc.customers.customer.CustomerSeat;
 import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomersCustomerEvents;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.customer.pets.CustomerPet;
 import com.vikingkittens.mc.customers.economy.CustomersEconomyEvents;
 import com.vikingkittens.mc.customers.effects.ServingStreakEffects;
@@ -43,6 +44,7 @@ public final class Customers {
         CustomerPaymentBox.initialize();
         CustomerSeat.initialize();
         CustomerSpawner.initialize();
+        CustomerAddonPets.initialize();
         CustomerPickupCounter.initialize();
         CustomersDisplayCase.initialize();
         Customer.initialize();

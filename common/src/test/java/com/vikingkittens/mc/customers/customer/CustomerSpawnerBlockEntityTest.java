@@ -921,19 +921,18 @@ class CustomerSpawnerBlockEntityTest {
         UUID firstPetId = UUID.randomUUID();
         UUID secondCustomerId = UUID.randomUUID();
         UUID secondPetId = UUID.randomUUID();
-        Map<UUID, UUID> customerPets = Map.of(
-                firstCustomerId,
-                firstPetId,
-                secondCustomerId,
-                secondPetId
-        );
+        var legacy = new CustomerSpawnerBlockEntity.CustomerPetLink(firstPetId, null);
+        var addon = new CustomerSpawnerBlockEntity.CustomerPetLink(secondPetId, new ItemStack(Items.SALMON));
 
         CompoundTag tag = new CompoundTag();
-        DataWriter writer = PersistenceCUtils.writer(tag);
-        CustomerSpawnerBlockEntity.saveCustomerPets(writer, customerPets);
-        DataReader reader = PersistenceCUtils.reader(tag);
+        DataWriter writer = PersistenceCUtils.writer(tag, RegistryAccess.EMPTY);
+        CustomerSpawnerBlockEntity.saveCustomerPets(writer, Map.of(firstCustomerId, legacy, secondCustomerId, addon));
+        DataReader reader = PersistenceCUtils.reader(tag, RegistryAccess.EMPTY);
 
-        assertEquals(customerPets, CustomerSpawnerBlockEntity.loadCustomerPets(reader));
+        var loaded = CustomerSpawnerBlockEntity.loadCustomerPets(reader);
+        assertEquals(legacy, loaded.get(firstCustomerId));
+        assertEquals(secondPetId, loaded.get(secondCustomerId).petId());
+        assertSame(Items.SALMON, loaded.get(secondCustomerId).addonFood().getItem());
     }
 
     @Test

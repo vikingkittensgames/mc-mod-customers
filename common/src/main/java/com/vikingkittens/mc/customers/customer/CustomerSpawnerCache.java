@@ -3,7 +3,7 @@ package com.vikingkittens.mc.customers.customer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -103,7 +103,7 @@ public final class CustomerSpawnerCache {
                 blockState,
                 player,
                 CustomersServices.config().maxCounterDistance(),
-                CustomerEvents.COUNTER_BLOCK_PLACED.invoker()
+                CustomerSpawnerBlockEntity::publishEvent
         );
     }
 
@@ -113,7 +113,7 @@ public final class CustomerSpawnerCache {
             BlockState blockState,
             Player player,
             int maxDistance,
-            Consumer<CustomerEvents.CounterBlockPlaced> eventConsumer
+            BiConsumer<CustomerSpawnerBlockEntity, CustomerEvents.CounterBlockPlaced> eventConsumer
     ) {
         boolean spawnerPlaced = blockState.getBlock() instanceof CustomerSpawnerBlock;
         if (spawnerPlaced) {
@@ -130,7 +130,7 @@ public final class CustomerSpawnerCache {
                     spawner.invalidateCounterPositions();
                 }
                 if (player != null && level instanceof ServerLevel serverLevel && matchingCounterPlaced) {
-                    eventConsumer.accept(new CustomerEvents.CounterBlockPlaced(
+                    eventConsumer.accept(spawner, new CustomerEvents.CounterBlockPlaced(
                             serverLevel,
                             value.spawnerPosition(),
                             spawner.getSpawnerMode(),

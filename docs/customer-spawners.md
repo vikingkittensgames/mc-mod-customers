@@ -24,6 +24,21 @@ offer or pet-cost items; locked items stay with the Spawner item and cannot be m
 interface. A retained spawning mode also changes the side texture shown on the Spawner item in inventories
 and when held.
 
+### Customer Spawner addons
+
+Craft a Customer Pets Addon by surrounding a bone with eight emeralds. It is also available in the Customers
+creative tab. Place it next to any horizontal side of a Customer Spawner. Addons can also connect through other addons that lead to a spawner. The top and bottom
+markings point toward the next block in the chain. If the connection breaks, the addon looks for another
+route to a spawner and shows the disconnected texture if it cannot find one.
+
+Right-click the Customer Pets Addon to open its configuration. The arrows select a level. For each level,
+set the pet chance, toggle individual pets or use **All**, and click a food icon to cycle the food for that pet.
+In manual pricing mode, place the pet-food payment in the slot to the right. In automatic mode, the screen
+shows the calculated payment for the first enabled pet with a price, or for the pet row under the cursor.
+The addon uses the active level's settings when that level's pet chance in the Customer Spawner is 0%.
+If the spawner's own pet chance is above 0%, the spawner handles pet spawning for that level. Multiple
+connected addons can each try to spawn a pet, up to one pet per customer.
+
 ### Creating Spawners With Presets
 
 Server operators and datapacks can create preset Customer Spawner items with vanilla item components.

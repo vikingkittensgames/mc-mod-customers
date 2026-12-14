@@ -153,7 +153,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.BRICKS.defaultBlockState(),
                 null,
                 64,
-                ignored -> {}
+                (source, event) -> {}
         );
         assertTrue(CustomerSpawnerCache.getValuesNearPosition(level, FIRST_SPAWNER, 1)
                 .getFirst()
@@ -210,7 +210,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.OAK_PLANKS.defaultBlockState(),
                 player,
                 64,
-                events::add
+                (source, event) -> events.add(event)
         );
 
         assertEquals(2, events.size());
@@ -238,7 +238,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.BRICKS.defaultBlockState(),
                 player,
                 64,
-                events::add
+                (source, event) -> events.add(event)
         );
         CustomerSpawnerCache.onBlockPlaced(
                 level,
@@ -246,7 +246,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.OAK_PLANKS.defaultBlockState(),
                 null,
                 64,
-                events::add
+                (source, event) -> events.add(event)
         );
         CustomerSpawnerCache.onBlockPlaced(
                 level,
@@ -254,7 +254,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.OAK_PLANKS.defaultBlockState(),
                 player,
                 64,
-                events::add
+                (source, event) -> events.add(event)
         );
 
         assertTrue(events.isEmpty());
@@ -279,7 +279,7 @@ class CustomerSpawnerCacheTest {
                 Blocks.OAK_PLANKS.defaultBlockState(),
                 null,
                 64,
-                event -> {}
+                (source, event) -> {}
         );
         CustomerSpawnerCache.onBlockBroken(
                 level,

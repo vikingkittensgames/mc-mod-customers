@@ -11,12 +11,15 @@ import com.vikingkittens.mc.customers.customer.CustomerLeaderboardOpenPayload;
 import com.vikingkittens.mc.customers.customer.CustomerShiftFinishedPayload;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerPetDataPayload;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerSnapshotPayload;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPetsDataPayload;
 
 public final class CustomersNetworking {
     private CustomersNetworking() {}
 
     public static void initialize() {
         if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(CustomerAddonPetsDataPayload.TYPE,
+                    CustomerAddonPetsDataPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(CustomerShiftFinishedPayload.TYPE, CustomerShiftFinishedPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(CustomerLeaderboardOpenPayload.TYPE, CustomerLeaderboardOpenPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(BlockBreakConfirmationPromptPayload.TYPE,

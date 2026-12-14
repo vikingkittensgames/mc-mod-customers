@@ -18,6 +18,7 @@ import com.vikingkittens.mc.customers.customer.CustomerPickupCounter;
 import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerItem;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawnerItem;
 
@@ -38,6 +39,7 @@ public final class CustomersCreativeTabs {
                                                 holder.key().location(), holder.value(),
                                                 CustomerSpawner.CUSTOMER_SPAWNER_ITEM.get(),
                                                 parameters.holders(), CustomerSpawnerItem::applyPreset))));
+                        output.accept(CustomerAddonPets.ITEM.get());
                         output.accept(SupplierSpawner.SUPPLIER_SPAWNER_ITEM.get());
                         parameters.holders().lookup(SpawnerPresets.SUPPLIER).ifPresent(registry ->
                                 registry.listElements()

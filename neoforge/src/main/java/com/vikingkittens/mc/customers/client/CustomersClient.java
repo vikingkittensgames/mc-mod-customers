@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
+import com.vikingkittens.mc.client.customers.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.client.CustomersClientRegistrations;
 import com.vikingkittens.mc.customers.client.advancements.ftb.CustomersFTBClient;
@@ -35,6 +36,7 @@ import com.vikingkittens.mc.customers.customer.Customer;
 import com.vikingkittens.mc.customers.customer.CustomerPickupCounter;
 import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
 
@@ -100,6 +102,7 @@ public class CustomersClient {
 
     @SubscribeEvent
     static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(CustomerAddonPets.MENU.get(), CustomerAddonPetsScreen::new);
         event.register(CustomerSpawner.CUSTOMER_SPAWNER_MENU.get(), CustomerSpawnerBlockScreen::new);
         event.register(SupplierSpawner.SUPPLIER_SPAWNER_MENU.get(), SupplierSpawnerBlockScreen::new);
         event.register(CustomersDisplayCase.MENU.get(), CustomersDisplayCaseBlockScreen::new);

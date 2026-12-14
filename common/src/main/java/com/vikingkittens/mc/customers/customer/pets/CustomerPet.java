@@ -168,8 +168,7 @@ public final class CustomerPet {
         }
 
         EntityCUtils.snapTo(pet, customer.position(), customer.getYRot(), customer.getXRot());
-        if (preparePet(pet, customerId)) {
-            serverLevel.addFreshEntity(pet);
+        if (preparePet(pet, customerId) && serverLevel.addFreshEntity(pet)) {
             return new SpawnedPet(pet.getUUID(), petType.entityId);
         }
         return null;

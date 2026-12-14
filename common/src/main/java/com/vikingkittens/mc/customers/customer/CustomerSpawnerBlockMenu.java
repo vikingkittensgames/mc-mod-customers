@@ -496,7 +496,7 @@ public class CustomerSpawnerBlockMenu extends AbstractContainerMenu {
     ) {
         CustomerEvents.CustomerSpawnerConfigChanged after = configurationSnapshot(player);
         if (after != null && !after.hasSameConfiguration(before)) {
-            CustomerEvents.CUSTOMER_SPAWNER_CONFIG_CHANGED.invoker().accept(after);
+            blockEntity.publishEvent(after);
         }
     }
 

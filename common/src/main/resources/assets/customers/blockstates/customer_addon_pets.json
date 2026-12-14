@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "connection=none": {"model": "customers:block/customer_addon_pets_disconnected"},
+    "connection=north": {"model": "customers:block/customer_addon_pets", "y": 180},
+    "connection=south": {"model": "customers:block/customer_addon_pets"},
+    "connection=east": {"model": "customers:block/customer_addon_pets", "y": 270},
+    "connection=west": {"model": "customers:block/customer_addon_pets", "y": 90}
+  }
+}

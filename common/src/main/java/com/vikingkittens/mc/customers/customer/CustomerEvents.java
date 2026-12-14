@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.vikingkittens.mc.customers.common.SpawnerPresets;
 
 public final class CustomerEvents {
+    public static final Event<Consumer<CustomerSpawned>> CUSTOMER_SPAWNED =
+            EventFactory.createConsumerLoop(CustomerSpawned.class);
     public static final Event<Consumer<ItemServed>> ITEM_SERVED = EventFactory.createConsumerLoop(ItemServed.class);
     public static final Event<Consumer<CustomerServed>> CUSTOMER_SERVED =
             EventFactory.createConsumerLoop(CustomerServed.class);
@@ -37,6 +39,19 @@ public final class CustomerEvents {
             EventFactory.createConsumerLoop(CounterBlockPlaced.class);
 
     private CustomerEvents() {}
+
+    static void publish(CustomerEvent event) {
+        switch (event) {
+            case CustomerSpawned spawned -> CUSTOMER_SPAWNED.invoker().accept(spawned);
+            case ItemServed itemServed -> ITEM_SERVED.invoker().accept(itemServed);
+            case CustomerServed customerServed -> CUSTOMER_SERVED.invoker().accept(customerServed);
+            case ShiftFinished shiftFinished -> SHIFT_FINISHED.invoker().accept(shiftFinished);
+            case LeaderboardChanged leaderboardChanged -> LEADERBOARD_CHANGED.invoker().accept(leaderboardChanged);
+            case CustomerSpawnerConfigChanged changed -> CUSTOMER_SPAWNER_CONFIG_CHANGED.invoker().accept(changed);
+            case CounterBlockPlaced counterPlaced -> COUNTER_BLOCK_PLACED.invoker().accept(counterPlaced);
+            default -> {}
+        }
+    }
 
     public static class CustomerEvent {
         private final ServerLevel level;
@@ -62,6 +77,20 @@ public final class CustomerEvents {
         public @Nullable String preset() { return preset; }
 
         public @Nullable CustomerSpawnerMode spawnerMode() { return spawnerMode; }
+    }
+
+    public static final class CustomerSpawned extends CustomerEvent {
+        private final CustomerVillagerEntity customer;
+
+        public CustomerSpawned(
+                ServerLevel level, BlockPos spawnerPosition, CustomerSpawnerMode spawnerMode,
+                CustomerVillagerEntity customer
+        ) {
+            super(level, spawnerPosition, spawnerMode);
+            this.customer = customer;
+        }
+
+        public CustomerVillagerEntity customer() { return customer; }
     }
 
     public abstract static class ServedEvent extends CustomerEvent {

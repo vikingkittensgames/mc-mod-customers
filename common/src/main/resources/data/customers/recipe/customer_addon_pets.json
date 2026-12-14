@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {"item": "minecraft:emerald"},
+    "B": {"item": "minecraft:bone"}
+  },
+  "pattern": [
+    "EEE",
+    "EBE",
+    "EEE"
+  ],
+  "result": {
+    "id": "customers:customer_addon_pets",
+    "count": 1
+  }
+}

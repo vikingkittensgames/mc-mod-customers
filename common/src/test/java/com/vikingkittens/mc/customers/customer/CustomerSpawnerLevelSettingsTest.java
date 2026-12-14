@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 
 import com.vikingkittens.mc.customers.MinecraftTestBootstrap;
 import com.vikingkittens.mc.customers.appearance.CustomersVillagerAppearances;
+import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 import com.vikingkittens.mc.customers.compatability.persistence.PersistenceCUtils;
 import com.vikingkittens.mc.customers.customer.pets.CustomerPet;
 
@@ -174,6 +175,38 @@ class CustomerSpawnerLevelSettingsTest {
         loaded.read(PersistenceCUtils.reader(tag, RegistryAccess.EMPTY));
 
         assertEquals(Items.SALMON, loaded.getPetFood(petType).getItem());
+    }
+
+    @Test
+    void roundTripsTheLegacyPetSettingsTagsAndPaymentSlot() {
+        CompoundTag legacy = new CompoundTag();
+        DataWriter output = PersistenceCUtils.writer(legacy, RegistryAccess.EMPTY);
+        output.putFloat("petPercentage", 0.25F);
+        output.putBoolean("petTypesCustomized", true);
+        output.putStrings("enabledPetTypes", List.of("minecraft:cat"));
+        DataWriter catFood = output.addChild("petFoods");
+        catFood.putString("petTypeId", "minecraft:cat");
+        catFood.putItemStacks("food", List.of(new ItemStack(Items.SALMON)));
+        List<ItemStack> inventory = new ArrayList<>(
+                Collections.nCopies(CustomerSpawnerLevelSettings.INVENTORY_SIZE, ItemStack.EMPTY)
+        );
+        inventory.set(CustomerSpawnerLevelSettings.PET_FOOD_COST_SLOT, new ItemStack(Items.EMERALD, 3));
+        output.putItemStacks("inventory", inventory);
+
+        CustomerSpawnerLevelSettings settings = new CustomerSpawnerLevelSettings(4, () -> {}, player -> true);
+        settings.read(PersistenceCUtils.reader(legacy, RegistryAccess.EMPTY));
+        assertEquals(0.25F, settings.getPetPercentage());
+        assertEquals(List.of("minecraft:cat"), settings.getEnabledPetTypes(List.of("minecraft:cat", "minecraft:wolf")));
+        assertEquals(Items.SALMON, settings.getConfiguredPetFoods().get("minecraft:cat").getItem());
+        assertEquals(Items.EMERALD, settings.getPetFoodCost().getItem());
+        assertEquals(3, settings.getPetFoodCost().getCount());
+
+        CompoundTag saved = new CompoundTag();
+        settings.write(PersistenceCUtils.writer(saved, RegistryAccess.EMPTY));
+        for (String key : legacy.getAllKeys()) {
+            assertEquals(legacy.get(key), saved.get(key), key);
+        }
+        assertFalse(saved.contains("petFoodCost"));
     }
 
     @Test

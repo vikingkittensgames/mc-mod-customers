@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.world.level.block.Block;
 
+import com.vikingkittens.mc.client.customers.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.appearance.monsters.MonsterCustomersVillagerAppearance;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerAppearanceEntityRenderer;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerClientAppearances;
@@ -35,6 +36,7 @@ import com.vikingkittens.mc.customers.customer.CustomerPickupCounter;
 import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerItem;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawnerItem;
@@ -84,6 +86,7 @@ public final class CustomersClientRegistrations {
     }
 
     private static void registerScreens() {
+        MenuRegistry.registerScreenFactory(CustomerAddonPets.MENU.get(), CustomerAddonPetsScreen::new);
         MenuRegistry.registerScreenFactory(
                 CustomerSpawner.CUSTOMER_SPAWNER_MENU.get(),
                 CustomerSpawnerBlockScreen::new

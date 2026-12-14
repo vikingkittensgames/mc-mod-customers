@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -51,6 +52,26 @@ class CustomerEventsTest {
         received.set(null);
         CustomerEvents.SHIFT_FINISHED.invoker().accept(event);
         assertNull(received.get());
+    }
+
+    @Test
+    void publishesTheSpawnedCustomerAndItsSpawner() {
+        ServerLevel level = mock(ServerLevel.class);
+        CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
+        BlockPos spawner = new BlockPos(1, 2, 3);
+        var event = new CustomerEvents.CustomerSpawned(level, spawner, CustomerSpawnerMode.DAY, customer);
+        AtomicReference<CustomerEvents.CustomerSpawned> received = new AtomicReference<>();
+        Consumer<CustomerEvents.CustomerSpawned> listener = received::set;
+        CustomerEvents.CUSTOMER_SPAWNED.register(listener);
+        try {
+            CustomerEvents.CUSTOMER_SPAWNED.invoker().accept(event);
+            assertSame(customer, received.get().customer());
+            assertSame(level, received.get().level());
+            assertEquals(spawner, received.get().spawnerPosition());
+            assertEquals(CustomerSpawnerMode.DAY, received.get().spawnerMode());
+        } finally {
+            CustomerEvents.CUSTOMER_SPAWNED.unregister(listener);
+        }
     }
 
     @Test

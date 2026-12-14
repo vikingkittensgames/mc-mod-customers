@@ -54,6 +54,7 @@ import com.vikingkittens.mc.customers.compatability.PlayerCUtils;
 import com.vikingkittens.mc.customers.compatability.persistence.DataReader;
 import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 import com.vikingkittens.mc.customers.compatability.persistence.PersistenceCUtils;
+import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPetsBlockEntity;
 import com.vikingkittens.mc.customers.customer.pets.CustomerPet;
 import com.vikingkittens.mc.customers.economy.Economy;
 import com.vikingkittens.mc.customers.economy.EconomyCost;
@@ -185,7 +186,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         return addPetFoodOffer(offers, petFood, payment, false, ignored -> null);
     }
 
-    static boolean addPetFoodOffer(
+    public static boolean addPetFoodOffer(
             MerchantOffers offers,
             ItemStack petFood,
             ItemStack payment,
@@ -233,7 +234,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     private Boolean lastShouldSpawn;
     private long ticksSinceUpdateSpawned = 0;
     private long ticksSinceUpdatePlayers = 0;
-    private final Map<UUID, UUID> customerPets = new HashMap<>();
+    private final Map<UUID, CustomerPetLink> customerPets = new HashMap<>();
     private boolean needsCustomerPetGoalSetup;
     private int totalCustomers = 0;
     private int numCustomersServed = 0;
@@ -475,7 +476,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         return getLevelSettings(getActiveLevel());
     }
 
-    int getActiveLevel() {
+    public int getActiveLevel() {
         CustomerLeaderboardBlockEntity leaderboard = getActiveLevelLeaderboard();
         List<Integer> configuredLevelIndexes = getConfiguredLevelIndexes();
         if (leaderboard == null || playerIds.isEmpty() || configuredLevelIndexes.isEmpty()) {
@@ -769,26 +770,33 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
 
     static void saveCustomerPets(
             DataWriter output,
-            Map<UUID, UUID> customerPets
+            Map<UUID, CustomerPetLink> customerPets
     ) {
-        customerPets.forEach((customerId, petId) -> {
+        customerPets.forEach((customerId, pet) -> {
             DataWriter petOutput = output.addChild(TAG_CUSTOMER_PETS);
             petOutput.putUuid("customerId", customerId);
-            petOutput.putUuid("petId", petId);
+            petOutput.putUuid("petId", pet.petId());
+            if (pet.addonFood() != null) {
+                petOutput.putItemStacks("addonFood", List.of(pet.addonFood()));
+            }
         });
     }
 
-    static Map<UUID, UUID> loadCustomerPets(DataReader input) {
-        Map<UUID, UUID> loadedCustomerPets = new HashMap<>();
+    static Map<UUID, CustomerPetLink> loadCustomerPets(DataReader input) {
+        Map<UUID, CustomerPetLink> loadedCustomerPets = new HashMap<>();
         for (DataReader petInput : input.getChildren(TAG_CUSTOMER_PETS)) {
             Optional<UUID> customerId = petInput.getUuid("customerId");
             Optional<UUID> petId = petInput.getUuid("petId");
             if (customerId.isPresent() && petId.isPresent()) {
-                loadedCustomerPets.put(customerId.get(), petId.get());
+                List<ItemStack> food = petInput.getItemStacks("addonFood", 1);
+                loadedCustomerPets.put(customerId.get(), new CustomerPetLink(
+                        petId.get(), food.isEmpty() ? null : food.getFirst()));
             }
         }
         return loadedCustomerPets;
     }
+
+    record CustomerPetLink(UUID petId, @Nullable ItemStack addonFood) {}
 
     public UUID tryReserveTargetCounterPosition(BlockPos targetPosition, UUID customerId) {
         UUID counterCustomerId = tryReserveTargetCounterPosition(
@@ -1130,6 +1138,14 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         return costs;
     }
 
+    public void publishEvent(CustomerEvents.CustomerEvent event) {
+        CustomerEvents.publish(event);
+        if (level instanceof ServerLevel serverLevel) {
+            CustomerAddonBlockEntity.forEachConnectedAddon(
+                    serverLevel, getBlockPos(), addon -> addon.onCustomerEvent(event));
+        }
+    }
+
     public void spawnCustomer() {
         if (level instanceof ServerLevel && !CustomerPet.arePetsLoaded(level)) {
             return;
@@ -1176,35 +1192,24 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                         level.getRandom()::nextInt
                 );
                 customerIds.add(customer.getUUID());
-                if (settings.getPetPercentage() > 0.0F &&
-                        level.getRandom().nextFloat() < settings.getPetPercentage()) {
-                    List<CustomerPet.PetType> petTypes = CustomerPet.getAvailablePetTypes(level);
-                    settings.initializePetFoods(petTypes);
-                    CustomerPet.SpawnedPet pet = CustomerPet.spawnRandomPetFor(
-                            level,
-                            customer.getUUID(),
-                            settings.getEnabledPetTypes(petTypes.stream().map(CustomerPet.PetType::entityId).toList())
-                    );
-                    if (pet != null) {
-                        customerPets.put(customer.getUUID(), pet.id());
-                        CustomerPet.PetType petType = petTypes.stream()
-                                .filter(type -> type.entityId().equals(pet.petTypeId()))
-                                .findFirst()
-                                .orElseThrow();
-                        if (addPetFoodOffer(
-                                offers,
-                                settings.getPetFood(petType),
-                                settings.getPetFoodCost(),
-                                automaticCost,
-                                Economy::calculateItemStackCost
-                        )) {
-                            customer.setOffers(offers);
-                        }
-                    }
-                }
+                CustomerAddonPetsBlockEntity.trySpawnCustomerPet(
+                        this, customer, settings.getPetSettings(), settings.getPetFoodCost(), automaticCost, false
+                );
                 setChanged();
+                if (level instanceof ServerLevel serverLevel) {
+                    publishEvent(new CustomerEvents.CustomerSpawned(serverLevel, getBlockPos(), spawnerMode, customer));
+                }
             }
         }
+    }
+
+    public boolean canSpawnPetFor(UUID customerId) {
+        return customerIds.contains(customerId) && !customerPets.containsKey(customerId);
+    }
+
+    public void trackCustomerPet(UUID customerId, UUID petId, @Nullable ItemStack addonFood) {
+        customerPets.put(customerId, new CustomerPetLink(petId, addonFood));
+        setChanged();
     }
 
     private void updateSpawned() {
@@ -1236,13 +1241,13 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         if (level instanceof ServerLevel serverLevel &&
                 reservationCleanupLoadTicks >= RESERVATION_CLEANUP_LOAD_GRACE_TICKS) {
             customerPets.entrySet().removeIf(entry -> {
-                Entity pet = serverLevel.getEntity(entry.getValue());
+                Entity pet = serverLevel.getEntity(entry.getValue().petId());
                 if (pet == null || !pet.isAlive() || pet.isRemoved()) {
                     return true;
                 }
                 CustomerPet.updateInvulnerability(
                         level,
-                        entry.getValue(),
+                        entry.getValue().petId(),
                         CustomersServices.config().customersAreInvulnerable()
                 );
                 return false;
@@ -1254,9 +1259,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     }
 
     private void discardCustomerPet(UUID customerId) {
-        UUID petId = customerPets.remove(customerId);
-        if (petId != null) {
-            CustomerPet.discard(level, petId);
+        CustomerPetLink pet = customerPets.remove(customerId);
+        if (pet != null) {
+            CustomerPet.discard(level, pet.petId());
         }
     }
 
@@ -1271,27 +1276,30 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             return;
         }
         boolean unresolved = false;
-        for (Map.Entry<UUID, UUID> customerPet : customerPets.entrySet()) {
+        for (Map.Entry<UUID, CustomerPetLink> customerPet : customerPets.entrySet()) {
             Entity customer = serverLevel.getEntity(customerPet.getKey());
-            Entity pet = serverLevel.getEntity(customerPet.getValue());
+            Entity pet = serverLevel.getEntity(customerPet.getValue().petId());
             if (customer == null || pet == null) {
                 unresolved = true;
                 continue;
             }
-            CustomerPet.setupGoals(level, customerPet.getValue(), customerPet.getKey());
+            CustomerPet.setupGoals(level, customerPet.getValue().petId(), customerPet.getKey());
         }
         needsCustomerPetGoalSetup =
                 unresolved && reservationCleanupLoadTicks < RESERVATION_CLEANUP_LOAD_GRACE_TICKS;
     }
 
     boolean isPetItem(UUID customerId, ItemStack item) {
-        UUID petId = customerPets.get(customerId);
-        if (petId == null) {
+        CustomerPetLink pet = customerPets.get(customerId);
+        if (pet == null) {
             return false;
         }
-        String petTypeId = CustomerPet.getPetTypeId(level, petId);
+        String petTypeId = CustomerPet.getPetTypeId(level, pet.petId());
         if (petTypeId == null) {
             return false;
+        }
+        if (pet.addonFood() != null) {
+            return !pet.addonFood().isEmpty() && ItemStackCUtils.isSameItemAndTags(pet.addonFood(), item);
         }
         CustomerPet.PetType petType = CustomerPet.getAvailablePetTypes(level).stream()
                 .filter(type -> type.entityId().equals(petTypeId))
@@ -1305,7 +1313,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         if (!isPetItem(customerId, tradedItem)) {
             return;
         }
-        CustomerPet.playLove(level, customerPets.get(customerId));
+        CustomerPet.playLove(level, customerPets.get(customerId).petId());
     }
 
     private long countActiveCustomers() {
@@ -1580,7 +1588,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             CustomerSpawnerMode spawnerMode,
             int activeLevel
     ) {
-        emitShiftFinished(spawnerMode, activeLevel, CustomerEvents.SHIFT_FINISHED.invoker());
+        emitShiftFinished(spawnerMode, activeLevel, this::publishEvent);
     }
 
     void emitShiftFinished(
@@ -1679,7 +1687,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             return;
         }
 
-        sendScoresToLeaderboard(spawnerMode, activeLevel, leaderboard, CustomerEvents.LEADERBOARD_CHANGED.invoker());
+        sendScoresToLeaderboard(spawnerMode, activeLevel, leaderboard, this::publishEvent);
     }
 
     void sendScoresToLeaderboard(
