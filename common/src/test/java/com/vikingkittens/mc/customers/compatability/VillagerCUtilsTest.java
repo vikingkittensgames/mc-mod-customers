@@ -8,12 +8,14 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 
 import com.vikingkittens.mc.customers.MinecraftTestBootstrap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -49,6 +51,15 @@ class VillagerCUtilsTest {
                 result,
                 VillagerCUtils.withTypeAndProfession(data, registries, type, profession)
         );
+    }
+
+    @Test
+    void readsTheRegisteredProfessionIdFromVillagerData() {
+        VillagerData data = mock(VillagerData.class);
+        when(data.getProfession()).thenReturn(VillagerProfession.FARMER, VillagerProfession.LIBRARIAN);
+
+        assertEquals(ResourceLocation.withDefaultNamespace("farmer"), VillagerCUtils.getProfessionId(data));
+        assertEquals(ResourceLocation.withDefaultNamespace("librarian"), VillagerCUtils.getProfessionId(data));
     }
 
     @Test

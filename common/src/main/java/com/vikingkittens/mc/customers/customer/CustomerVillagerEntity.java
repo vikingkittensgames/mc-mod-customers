@@ -646,6 +646,13 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     }
 
     @Override
+    public ResourceLocation getProfessionId() {
+        return VillagerCUtils.getProfessionId(getVillagerData());
+    }
+
+    /** @deprecated Use {@link #getProfessionId()} instead. */
+    @Deprecated
+    @Override
     public CustomersVillagerType getCustomersVillagerType() {
         return switch (getSnapshotType()) {
             case NORMAL -> CustomersVillagerType.CUSTOMER_NORMAL;

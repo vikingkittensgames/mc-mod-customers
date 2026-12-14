@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.appearance.CustomersVillager;
 import com.vikingkittens.mc.customers.appearance.CustomersVillagerAppearance;
-import com.vikingkittens.mc.customers.appearance.CustomersVillagerType;
 
 public final class MonsterCustomersVillagerAppearance
         implements CustomersVillagerAppearance {
@@ -19,6 +18,9 @@ public final class MonsterCustomersVillagerAppearance
                     Customers.MODID,
                     "monsters"
             );
+
+    private static final ResourceLocation SUPPLIER_PROFESSION_ID =
+            ResourceLocation.fromNamespaceAndPath(Customers.MODID, "supplier");
 
     @Override
     public Component getName() {
@@ -29,8 +31,7 @@ public final class MonsterCustomersVillagerAppearance
 
     @Override
     public boolean isApplicable(CustomersVillager villager) {
-        return villager.getCustomersVillagerType()
-                != CustomersVillagerType.SUPPLIER;
+        return !SUPPLIER_PROFESSION_ID.equals(villager.getProfessionId());
     }
 
     @Override

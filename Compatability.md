@@ -262,6 +262,8 @@ public static VillagerData withTypeAndProfession(
         ResourceKey<VillagerProfession> profession
 );
 
+public static ResourceLocation getProfessionId(VillagerData data);
+
 public static boolean hasProfession(
         VillagerData data,
         ResourceKey<VillagerProfession> profession
@@ -272,6 +274,7 @@ public static boolean hasProfession(
 | --- | --- | --- |
 | Assign type and profession | Resolve direct registry values and construct or update `VillagerData` | Use registry-aware `withType` and `withProfession` |
 | Compare profession | Compare the direct profession value | Compare the profession holder using its registry key |
+| Read the profession ID | Look up the current profession value in the built-in registry | Read the registry key from the current profession holder |
 
 The compatibility class has version-specific imports because villager classes moved from `net.minecraft.world.entity.npc` to `net.minecraft.world.entity.npc.villager`.
 

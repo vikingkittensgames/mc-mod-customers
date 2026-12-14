@@ -4,6 +4,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
@@ -29,6 +30,10 @@ public final class VillagerCUtils {
                 .getOrThrow(profession);
         return data.setType(villagerType)
                 .setProfession(villagerProfession);
+    }
+
+    public static ResourceLocation getProfessionId(VillagerData data) {
+        return BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession());
     }
 
     public static boolean hasProfession(

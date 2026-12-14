@@ -20,6 +20,10 @@ public interface CustomersVillager {
 
     @Nullable BlockPos getCustomersSpawnerPosition();
 
+    ResourceLocation getProfessionId();
+
+    /** @deprecated Use {@link #getProfessionId()} instead. */
+    @Deprecated
     CustomersVillagerType getCustomersVillagerType();
 
     Optional<CustomerSpawnerMode> getSpawnerMode();
