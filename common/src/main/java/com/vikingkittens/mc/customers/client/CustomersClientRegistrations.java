@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.world.level.block.Block;
 
-import com.vikingkittens.mc.client.customers.customer.pets.CustomerAddonPetsScreen;
+import com.vikingkittens.mc.customers.client.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.appearance.monsters.MonsterCustomersVillagerAppearance;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerAppearanceEntityRenderer;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerClientAppearances;

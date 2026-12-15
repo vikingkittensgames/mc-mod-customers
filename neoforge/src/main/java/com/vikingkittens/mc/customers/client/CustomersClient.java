@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-import com.vikingkittens.mc.client.customers.customer.pets.CustomerAddonPetsScreen;
+import com.vikingkittens.mc.customers.client.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.client.CustomersClientRegistrations;
 import com.vikingkittens.mc.customers.client.advancements.ftb.CustomersFTBClient;
