@@ -17,7 +17,6 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-import com.vikingkittens.mc.customers.client.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.client.CustomersClientRegistrations;
 import com.vikingkittens.mc.customers.client.advancements.ftb.CustomersFTBClient;
@@ -30,6 +29,7 @@ import com.vikingkittens.mc.customers.client.customer.CustomersClientNetworking;
 import com.vikingkittens.mc.customers.client.customer.CustomersDisplayCaseBlockEntityRenderer;
 import com.vikingkittens.mc.customers.client.customer.CustomersDisplayCaseBlockScreen;
 import com.vikingkittens.mc.customers.client.customer.CustomersDisplayCaseGlassRenderer;
+import com.vikingkittens.mc.customers.client.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.client.supplier.SupplierSpawnerBlockScreen;
 import com.vikingkittens.mc.customers.client.supplier.SupplierSpawnerIconBlockEntityRenderer;
 import com.vikingkittens.mc.customers.customer.Customer;
