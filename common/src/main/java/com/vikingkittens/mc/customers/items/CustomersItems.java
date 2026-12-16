@@ -13,6 +13,8 @@ public final class CustomersItems {
 
     public static final RegistrySupplier<ReceiptFree> RECEIPT_FREE = ITEMS.register(
             "receipt_free", () -> new ReceiptFree(new Item.Properties().stacksTo(1)));
+    public static final RegistrySupplier<ReceiptTab> RECEIPT_TAB = ITEMS.register(
+            "receipt_tab", () -> new ReceiptTab(new Item.Properties().stacksTo(1)));
 
     private CustomersItems() {}
 

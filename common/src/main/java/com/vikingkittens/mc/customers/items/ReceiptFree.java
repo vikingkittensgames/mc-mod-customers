@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 import com.vikingkittens.mc.customers.compatability.LevelCUtils;
 
-public final class ReceiptFree extends Item {
+public class ReceiptFree extends Item {
     private static final String TAG_RECEIPT_ID = "receiptID";
 
     public ReceiptFree(Properties properties) {

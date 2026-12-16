@@ -1,6 +1,7 @@
 {
   "itemGroup.customers": "Customers",
   "item.customers.receipt_free": "Free Receipt",
+  "item.customers.receipt_tab": "Tab Receipt",
   "block.customers.customer_spawner_block": "Customer Spawner",
   "block.customers.customer_addon_pets": "Customer Pets Addon",
   "block.customers.customer_leaderboard": "Customer Leaderboard",
