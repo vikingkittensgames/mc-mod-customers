@@ -98,34 +98,11 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             boolean automaticCost
     ) {
         MerchantOffers offers = new MerchantOffers();
-        int offerInventorySize = Math.min(
-                inventory.getContainerSize(),
-                CustomerSpawnerLevelSettings.OFFER_INVENTORY_SIZE
-        );
-        int numRows = offerInventorySize / INVENTORY_ROW_SIZE;
-        List<ItemStack> rowCosts = new ArrayList<>();
-        List<List<ItemStack>> rowItems = new ArrayList<>();
-        for (int slot = 0; slot < offerInventorySize; slot++) {
-            int row = slot / INVENTORY_ROW_SIZE;
-            int column = slot % INVENTORY_ROW_SIZE;
-            if (rowCosts.size() <= row) {
-                rowCosts.add(new ItemStack(defaultPaymentItem.get()));
-            }
-            if (rowItems.size() <= row) {
-                rowItems.add(new ArrayList<>());
-            }
-            ItemStack stack = inventory.getItem(slot);
-            if (column == INVENTORY_ROW_SIZE - 1) {
-                if (!stack.isEmpty()) {
-                    rowCosts.set(row, stack.copy());
-                }
-            } else if (!stack.isEmpty()) {
-                rowItems.get(row).add(stack);
-            }
-        }
+        List<List<MerchantOffer>> rowOffers = getPossibleOffersFromInventory(
+                inventory, defaultPaymentItem, automaticCost);
         List<Integer> rowsWithItems = new ArrayList<>();
-        for (int row = 0; row < numRows; row++) {
-            if (!rowItems.get(row).isEmpty()) {
+        for (int row = 0; row < rowOffers.size(); row++) {
+            if (!rowOffers.get(row).isEmpty()) {
                 rowsWithItems.add(row);
             }
         }
@@ -134,13 +111,12 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
             int rowNum = random.nextInt(rowsWithItems.size());
             int row = rowsWithItems.get(rowNum);
 
-            int itemNum = rowItems.get(row).size() > 1 ? random.nextInt(rowItems.get(row).size()) : 0;
-            ItemStack itemStack = rowItems.get(row).get(itemNum);
+            List<MerchantOffer> candidates = rowOffers.get(row);
+            int itemNum = candidates.size() > 1 ? random.nextInt(candidates.size()) : 0;
+            MerchantOffer candidate = candidates.get(itemNum);
+            ItemStack itemStack = candidate.getBaseCostA();
             int count = itemStack.getCount() > 1 ? random.nextIntBetweenInclusive(1, itemStack.getCount()) : 1;
-            ItemStack fullCost = automaticCost
-                    ? Economy.calculateItemStackCost(itemStack)
-                    : rowCosts.get(row);
-            ItemStack paymentStack = EconomyCost.scale(itemStack, count, fullCost);
+            ItemStack paymentStack = EconomyCost.scale(itemStack, count, candidate.getResult());
             if (paymentStack.isEmpty()) {
                 rowsWithItems.remove(rowNum);
                 numItemsToBuy--;
@@ -150,9 +126,9 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                     ItemStackCUtils.createItemCost(itemStack, count),
                     Optional.empty(),
                     paymentStack,
-                    1,
-                    rowCosts.get(row).getCount(),
-                    0
+                    candidate.getMaxUses(),
+                    candidate.getXp(),
+                    candidate.getPriceMultiplier()
             ));
 
             rowsWithItems.remove(rowNum);
@@ -160,6 +136,49 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         }
 
         return offers;
+    }
+
+    /**
+     * Resolves every item in each complete offer row using its full configured count.
+     * Rows without items remain empty. An item without an automatic price has an
+     * empty result so random selection can retain its existing skip behavior.
+     */
+    public static List<List<MerchantOffer>> getPossibleOffersFromInventory(
+            Container inventory,
+            Supplier<Item> defaultPaymentItem,
+            boolean automaticCost
+    ) {
+        int offerInventorySize = Math.min(
+                inventory.getContainerSize(),
+                CustomerSpawnerLevelSettings.OFFER_INVENTORY_SIZE
+        );
+        int numRows = offerInventorySize / INVENTORY_ROW_SIZE;
+        List<List<MerchantOffer>> rows = new ArrayList<>(numRows);
+        for (int row = 0; row < numRows; row++) {
+            ItemStack rowCost = new ItemStack(defaultPaymentItem.get());
+            ItemStack configuredCost = inventory.getItem(row * INVENTORY_ROW_SIZE + INVENTORY_ROW_SIZE - 1);
+            if (!configuredCost.isEmpty()) {
+                rowCost = configuredCost.copy();
+            }
+            List<MerchantOffer> candidates = new ArrayList<>();
+            for (int column = 0; column < INVENTORY_ROW_SIZE - 1; column++) {
+                ItemStack itemStack = inventory.getItem(row * INVENTORY_ROW_SIZE + column);
+                if (itemStack.isEmpty()) {
+                    continue;
+                }
+                ItemStack fullCost = automaticCost ? Economy.calculateItemStackCost(itemStack) : rowCost;
+                candidates.add(new MerchantOffer(
+                        ItemStackCUtils.createItemCost(itemStack, itemStack.getCount()),
+                        Optional.empty(),
+                        fullCost == null ? ItemStack.EMPTY : fullCost.copy(),
+                        1,
+                        rowCost.getCount(),
+                        0
+                ));
+            }
+            rows.add(candidates);
+        }
+        return rows;
     }
 
     static MerchantOffers getOffersFromInventory(

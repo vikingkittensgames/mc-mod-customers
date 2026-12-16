@@ -39,6 +39,7 @@ import com.vikingkittens.mc.customers.compatability.persistence.DataReader;
 import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 import com.vikingkittens.mc.customers.compatability.persistence.PersistedContainer;
 import com.vikingkittens.mc.customers.compatability.persistence.PersistenceCUtils;
+import com.vikingkittens.mc.customers.economy.Economy;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -645,6 +646,104 @@ class CustomerSpawnerBlockEntityTest {
         );
 
         assertEquals(2, offers.size());
+    }
+
+    @Test
+    void keepsDifferentPaymentsForSelectedRows() {
+        Item firstItem = createItem();
+        Item secondItem = createItem();
+        Item firstPayment = createItem();
+        Item secondPayment = createItem();
+        PersistedContainer inventory = new PersistedContainer(18, () -> {});
+        inventory.setItem(0, new ItemStack(firstItem, 2));
+        inventory.setItem(8, new ItemStack(firstPayment, 3));
+        inventory.setItem(9, new ItemStack(secondItem, 4));
+        inventory.setItem(17, new ItemStack(secondPayment, 8));
+        RandomSource random = mock(RandomSource.class);
+        when(random.nextIntBetweenInclusive(1, 2)).thenReturn(2);
+        when(random.nextIntBetweenInclusive(1, 4)).thenReturn(4);
+        when(random.nextInt(2)).thenReturn(0);
+
+        MerchantOffers offers = CustomerSpawnerBlockEntity.getOffersFromInventory(
+                random, inventory, () -> Items.EMERALD);
+
+        assertEquals(2, offers.size());
+        assertSame(firstItem, offers.get(0).getItemCostA().item().value());
+        assertEquals(2, offers.get(0).getItemCostA().count());
+        assertSame(firstPayment, offers.get(0).getResult().getItem());
+        assertEquals(3, offers.get(0).getResult().getCount());
+        assertSame(secondItem, offers.get(1).getItemCostA().item().value());
+        assertEquals(4, offers.get(1).getItemCostA().count());
+        assertSame(secondPayment, offers.get(1).getResult().getItem());
+        assertEquals(8, offers.get(1).getResult().getCount());
+    }
+
+    @Test
+    void automaticPaymentOverridesConfiguredCostAndScalesSelectedCount() {
+        ItemStack wanted = new ItemStack(Items.APPLE, 5);
+        PersistedContainer inventory = new PersistedContainer(9, () -> {});
+        inventory.setItem(0, wanted);
+        inventory.setItem(8, new ItemStack(Items.DIAMOND, 9));
+        RandomSource random = mock(RandomSource.class);
+        when(random.nextIntBetweenInclusive(1, 5)).thenReturn(3);
+
+        try (var economy = mockStatic(Economy.class, CALLS_REAL_METHODS)) {
+            economy.when(() -> Economy.calculateItemStackCost(wanted))
+                    .thenReturn(new ItemStack(Items.GOLD_NUGGET, 10));
+
+            MerchantOffer offer = CustomerSpawnerBlockEntity.getOffersFromInventory(
+                    random, inventory, () -> Items.EMERALD, true).getFirst();
+
+            assertEquals(3, offer.getItemCostA().count());
+            assertSame(Items.GOLD_NUGGET, offer.getResult().getItem());
+            assertEquals(6, offer.getResult().getCount());
+            assertEquals(9, offer.getXp());
+        }
+    }
+
+    @Test
+    void selectingAnItemWithoutAutomaticPriceSkipsItsRow() {
+        ItemStack unpriced = new ItemStack(Items.APPLE);
+        ItemStack priced = new ItemStack(Items.BREAD);
+        PersistedContainer inventory = new PersistedContainer(9, () -> {});
+        inventory.setItem(0, unpriced);
+        inventory.setItem(1, priced);
+        RandomSource random = mock(RandomSource.class);
+        when(random.nextInt(2)).thenReturn(0);
+
+        try (var economy = mockStatic(Economy.class, CALLS_REAL_METHODS)) {
+            economy.when(() -> Economy.calculateItemStackCost(unpriced)).thenReturn(null);
+            economy.when(() -> Economy.calculateItemStackCost(priced))
+                    .thenReturn(new ItemStack(Items.EMERALD));
+
+            assertTrue(CustomerSpawnerBlockEntity.getOffersFromInventory(
+                    random, inventory, () -> Items.EMERALD, true).isEmpty());
+        }
+    }
+
+    @Test
+    void possibleOffersKeepAllItemsInTheirInventoryRows() {
+        PersistedContainer inventory = new PersistedContainer(27, () -> {});
+        inventory.setItem(0, new ItemStack(Items.APPLE, 2));
+        inventory.setItem(1, new ItemStack(Items.BREAD, 3));
+        inventory.setItem(8, new ItemStack(Items.DIAMOND, 5));
+        inventory.setItem(18, new ItemStack(Items.COOKIE, 4));
+
+        List<List<MerchantOffer>> rows = CustomerSpawnerBlockEntity.getPossibleOffersFromInventory(
+                inventory, () -> Items.EMERALD, false);
+
+        assertEquals(3, rows.size());
+        assertEquals(2, rows.get(0).size());
+        assertTrue(rows.get(1).isEmpty());
+        assertEquals(1, rows.get(2).size());
+        assertSame(Items.APPLE, rows.get(0).get(0).getItemCostA().item().value());
+        assertEquals(2, rows.get(0).get(0).getItemCostA().count());
+        assertSame(Items.BREAD, rows.get(0).get(1).getItemCostA().item().value());
+        assertEquals(3, rows.get(0).get(1).getItemCostA().count());
+        assertSame(Items.DIAMOND, rows.get(0).get(0).getResult().getItem());
+        assertEquals(5, rows.get(0).get(0).getResult().getCount());
+        assertSame(Items.COOKIE, rows.get(2).get(0).getItemCostA().item().value());
+        assertSame(Items.EMERALD, rows.get(2).get(0).getResult().getItem());
     }
 
     @Test
