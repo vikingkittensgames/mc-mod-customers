@@ -77,7 +77,8 @@ class CustomersTriggerSuppliesPurchasedTest {
     @Test
     void schemaKeepsLifetimeTotalOutOfTaskEditors() {
         assertEquals("spawner_location", CustomersTriggerSuppliesPurchased.SCHEMA.properties().get(1).serializedName());
-        assertEquals("supply_item", CustomersTriggerSuppliesPurchased.SCHEMA.properties().get(2).serializedName());
+        assertEquals("preset", CustomersTriggerSuppliesPurchased.SCHEMA.properties().get(2).serializedName());
+        assertEquals("supply_item", CustomersTriggerSuppliesPurchased.SCHEMA.properties().get(3).serializedName());
         assertFalse(CustomersTriggerSuppliesPurchased.SCHEMA.property("player").orElseThrow().taskEditable());
         assertFalse(
                 CustomersTriggerSuppliesPurchased.SCHEMA
@@ -85,6 +86,21 @@ class CustomersTriggerSuppliesPurchasedTest {
                         .orElseThrow()
                         .taskEditable()
         );
+    }
+
+    @Test
+    void matchesOnlyTheConfiguredPreset() {
+        CustomersTriggerSuppliesPurchased.Instance instance = CustomersTriggerSuppliesPurchased.SCHEMA.with(
+                CustomersTriggerSuppliesPurchased.Instance.ANY,
+                CustomersTriggerSuppliesPurchased.SCHEMA.property("preset").orElseThrow(),
+                Optional.of("customers:cookies_and_milk")
+        );
+        SupplierEvents.SuppliesPurchased event = mock(SupplierEvents.SuppliesPurchased.class);
+        when(event.preset()).thenReturn("customers:cookies_and_milk", "customers:other", null);
+
+        assertTrue(instance.matchesEvent(event));
+        assertFalse(instance.matchesEvent(event));
+        assertFalse(instance.matchesEvent(event));
     }
 
     @Test

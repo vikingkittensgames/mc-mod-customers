@@ -59,7 +59,7 @@ class CustomersTriggerCounterPlacedTest {
     @Test
     void schemaExposesEveryEventConditionExceptTheAdvancementPlayerPredicate() {
         assertEquals(
-                List.of("player", "spawner_location", "spawner_mode", "counter_location", "counter_block"),
+                List.of("player", "spawner_location", "preset", "spawner_mode", "counter_location", "counter_block"),
                 CustomersTriggerCounterPlaced.SCHEMA.properties().stream()
                         .map(CustomersTriggerSchema.Property::serializedName)
                         .toList()
@@ -68,6 +68,22 @@ class CustomersTriggerCounterPlacedTest {
         assertTrue(CustomersTriggerCounterPlaced.SCHEMA.properties().stream()
                 .filter(property -> !property.serializedName().equals("player"))
                 .allMatch(CustomersTriggerSchema.Property::taskEditable));
+    }
+
+    @Test
+    void matchesOnlyTheConfiguredPreset() {
+        CustomersTriggerCounterPlaced.Instance instance = CustomersTriggerCounterPlaced.SCHEMA.with(
+                CustomersTriggerCounterPlaced.Instance.ANY,
+                CustomersTriggerCounterPlaced.SCHEMA.property("preset").orElseThrow(),
+                Optional.of("customers:cookies_and_milk")
+        );
+        CustomerEvents.CounterBlockPlaced event = mock(CustomerEvents.CounterBlockPlaced.class);
+        when(event.counterBlockState()).thenReturn(Blocks.OAK_PLANKS.defaultBlockState());
+        when(event.preset()).thenReturn("customers:cookies_and_milk", "customers:other", null);
+
+        assertTrue(instance.matchesEvent(event));
+        assertFalse(instance.matchesEvent(event));
+        assertFalse(instance.matchesEvent(event));
     }
 
     @Test

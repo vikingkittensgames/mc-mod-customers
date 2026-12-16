@@ -73,6 +73,7 @@ class CustomersTriggerLeaderboardChangedTest {
                 List.of(
                         "player",
                         "spawner_location",
+                        "preset",
                         "spawner_mode",
                         "leaderboard_location",
                         "level",

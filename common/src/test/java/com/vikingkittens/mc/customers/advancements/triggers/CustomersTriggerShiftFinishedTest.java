@@ -121,7 +121,8 @@ class CustomersTriggerShiftFinishedTest {
     @Test
     void schemaDescribesAndUpdatesTriggerProperties() {
         assertEquals("spawner_location", CustomersTriggerShiftFinished.SCHEMA.properties().get(1).serializedName());
-        assertEquals("spawner_mode", CustomersTriggerShiftFinished.SCHEMA.properties().get(2).serializedName());
+        assertEquals("preset", CustomersTriggerShiftFinished.SCHEMA.properties().get(2).serializedName());
+        assertEquals("spawner_mode", CustomersTriggerShiftFinished.SCHEMA.properties().get(3).serializedName());
         assertEquals(
                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
                 CustomersTriggerShiftFinished.SCHEMA.properties().get(1).editor()

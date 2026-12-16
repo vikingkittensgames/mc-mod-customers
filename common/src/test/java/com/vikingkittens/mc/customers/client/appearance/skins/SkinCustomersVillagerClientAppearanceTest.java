@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class SkinCustomersVillagerClientAppearanceTest {
+    @Tag("without-geckolib")
     @Test
     void loadsTheStandardSkinClientClassWithoutGeckoLib() {
         assertThrows(ClassNotFoundException.class, () -> Class.forName("software.bernie.geckolib.animatable.GeoEntity"));

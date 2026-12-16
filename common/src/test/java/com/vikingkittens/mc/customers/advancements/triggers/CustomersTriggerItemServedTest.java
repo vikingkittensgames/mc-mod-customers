@@ -134,7 +134,8 @@ class CustomersTriggerItemServedTest {
     @Test
     void schemaDescribesAndUpdatesTriggerProperties() {
         assertEquals("spawner_location", CustomersTriggerItemServed.SCHEMA.properties().get(1).serializedName());
-        assertEquals("spawner_mode", CustomersTriggerItemServed.SCHEMA.properties().get(2).serializedName());
+        assertEquals("preset", CustomersTriggerItemServed.SCHEMA.properties().get(2).serializedName());
+        assertEquals("spawner_mode", CustomersTriggerItemServed.SCHEMA.properties().get(3).serializedName());
         assertEquals(
                 CustomersTriggerSchema.Editor.OPTIONAL_LOCATION,
                 CustomersTriggerItemServed.SCHEMA.properties().get(1).editor()

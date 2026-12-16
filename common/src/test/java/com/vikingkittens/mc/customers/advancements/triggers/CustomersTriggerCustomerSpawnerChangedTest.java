@@ -70,6 +70,7 @@ class CustomersTriggerCustomerSpawnerChangedTest {
                 List.of(
                         "player",
                         "spawner_location",
+                        "preset",
                         "spawner_mode",
                         "level",
                         "required_stars",

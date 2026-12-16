@@ -61,6 +61,7 @@ class CustomersTriggerSupplierSpawnerChangedTest {
                 List.of(
                         "player",
                         "spawner_location",
+                        "preset",
                         "auto_cost",
                         "num_sell_items",
                         "num_cost_items",

@@ -47,6 +47,23 @@ tasks.named('check') {
     dependsOn tasks.named('spotlessCheck')
 }
 
+tasks.register('testWithoutGeckoLib', Test) {
+    description = 'Runs optional GeckoLib compatibility tests without GeckoLib on the classpath.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath.filter { !it.name.contains('geckolib') }
+    useJUnitPlatform {
+        includeTags 'without-geckolib'
+    }
+}
+
+tasks.named('test', Test) {
+    dependsOn tasks.named('testWithoutGeckoLib')
+    useJUnitPlatform {
+        excludeTags 'without-geckolib'
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
