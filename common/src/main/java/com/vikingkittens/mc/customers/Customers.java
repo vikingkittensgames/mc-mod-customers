@@ -21,6 +21,7 @@ import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.customer.pets.CustomerPet;
 import com.vikingkittens.mc.customers.economy.CustomersEconomyEvents;
 import com.vikingkittens.mc.customers.effects.ServingStreakEffects;
+import com.vikingkittens.mc.customers.items.CustomersItems;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
 
@@ -30,6 +31,7 @@ public final class Customers {
     private Customers() {}
 
     public static void initialize() {
+        CustomersItems.initialize();
         ServingStreakEffects.initialize();
         CustomerPet.initialize();
         SpawnerPresets.initialize();
