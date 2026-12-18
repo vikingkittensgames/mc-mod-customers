@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {"item": "minecraft:emerald"},
+    "S": {"item": "customers:customer_spawner_block"}
+  },
+  "pattern": [
+    "EEE",
+    "ESE",
+    "EEE"
+  ],
+  "result": {
+    "id": "customers:customer_addon_bosses",
+    "count": 1
+  }
+}

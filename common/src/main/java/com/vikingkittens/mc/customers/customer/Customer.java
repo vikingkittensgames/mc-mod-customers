@@ -42,33 +42,14 @@ public class Customer {
 
     // -------------------- Professions --------------------
     public static final RegistrySupplier<VillagerProfession> CUSTOMER_PROFESSION =
-            PROFESSIONS.register("customer", () -> new VillagerProfession(
-                    "customer",
-                    holder -> false,
-                    holder -> false,
-                    ImmutableSet.of(),
-                    ImmutableSet.of(),
-                    null
-            )
-            );
+            registerProfession("customer");
     public static final RegistrySupplier<VillagerProfession> CUSTOMER_CASUAL_PROFESSION =
-            PROFESSIONS.register("customer_casual", () -> new VillagerProfession(
-                    "customer_casual",
-                    holder -> false,
-                    holder -> false,
-                    ImmutableSet.of(),
-                    ImmutableSet.of(),
-                    null
-            )
-            );
+            registerProfession("customer_casual");
     public static final RegistrySupplier<VillagerProfession> CUSTOMER_IMPATIENT_PROFESSION =
-            PROFESSIONS.register("customer_impatient", () -> new VillagerProfession(
-                    "customer_impatient",
-                    holder -> false,
-                    holder -> false,
-                    ImmutableSet.of(),
-                    ImmutableSet.of(),
-                    null
-            )
-            );
+            registerProfession("customer_impatient");
+
+    public static RegistrySupplier<VillagerProfession> registerProfession(String name) {
+        return PROFESSIONS.register(name, () -> new VillagerProfession(
+                name, holder -> false, holder -> false, ImmutableSet.of(), ImmutableSet.of(), null));
+    }
 }

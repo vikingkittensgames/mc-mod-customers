@@ -1,0 +1,6 @@
+{
+  "parent": "customers:block/customer_addon",
+  "textures": {
+    "side": "customers:block/spawner_addon_bosses"
+  }
+}

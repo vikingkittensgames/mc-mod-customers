@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.client.customer.CustomerAddonScreen;
 import com.vikingkittens.mc.customers.client.customer.CustomerPetList;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerBlockMenu;
@@ -47,7 +46,7 @@ public final class CustomerAddonPetsScreen extends CustomerAddonScreen<CustomerA
     @Override
     protected void init() {
         super.init();
-        chance = new EditBox(font, leftPos + 136, topPos + ALL_Y, 27, 15, CHANCE);
+        chance = new EditBox(font, leftPos + 136, topPos + ALL_Y, 27, NUMERIC_FIELD_HEIGHT, CHANCE);
         chance.setMaxLength(3);
         chance.setFilter(CustomerSpawnerBlockMenu::isValidPetPercentageText);
         chance.setResponder(value -> {
@@ -61,7 +60,7 @@ public final class CustomerAddonPetsScreen extends CustomerAddonScreen<CustomerA
 
     @Override
     protected ResourceLocation getIcon() {
-        return ResourceLocation.fromNamespaceAndPath(Customers.MODID, "textures/item/advancement_icon_dog.png");
+        return texture("spawner_addon_pets");
     }
 
     @Override

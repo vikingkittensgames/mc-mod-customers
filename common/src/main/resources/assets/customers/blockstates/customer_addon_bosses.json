@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "connection=none": {"model": "customers:block/customer_addon_bosses_disconnected"},
+    "connection=north": {"model": "customers:block/customer_addon_bosses", "y": 180},
+    "connection=south": {"model": "customers:block/customer_addon_bosses"},
+    "connection=east": {"model": "customers:block/customer_addon_bosses", "y": 270},
+    "connection=west": {"model": "customers:block/customer_addon_bosses", "y": 90}
+  }
+}

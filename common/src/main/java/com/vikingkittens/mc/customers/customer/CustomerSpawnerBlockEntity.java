@@ -265,6 +265,14 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     private final CustomerItemScores itemsCrafted =
             new CustomerItemScores();
 
+    public List<List<MerchantOffer>> getPossibleOffers() {
+        return getPossibleOffersFromInventory(
+                getActiveLevelSettings().getInventory(),
+                CustomerSpawnerBlockEntity::getPaymentItem,
+                getActiveLevelSettings().isAutoCost()
+        );
+    }
+
     /**
      * Assigns crafted items to active customers tracked by this spawner.
      *

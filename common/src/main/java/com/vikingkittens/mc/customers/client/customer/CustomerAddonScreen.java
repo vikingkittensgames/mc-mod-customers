@@ -12,6 +12,8 @@ import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.customer.CustomerAddonMenu;
 
 public abstract class CustomerAddonScreen<M extends CustomerAddonMenu> extends AbstractContainerScreen<M> {
+    protected static final int NUMERIC_FIELD_HEIGHT = 15;
+
     private static final int GUI_WIDTH = 200;
     private static final int GUI_HEIGHT = 222;
     private static final int LEVEL_CENTER_X = 164;
@@ -100,7 +102,7 @@ public abstract class CustomerAddonScreen<M extends CustomerAddonMenu> extends A
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.blit(getIcon(), 6, 6, 0, 0, 16, 16, 16, 16);
+        graphics.blit(getIcon(), 2, 2, 0, 0, 16, 16, 16, 16);
         graphics.drawString(font, addonTitle, 23, 7, 0x000000, false);
         Component level = Component.translatable("screen.customers.customer_addon.level", displayedLevel + 1);
         graphics.drawString(font, level, LEVEL_CENTER_X - font.width(level) / 2, 7, 0x000000, false);

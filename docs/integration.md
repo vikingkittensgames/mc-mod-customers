@@ -55,12 +55,8 @@ Add Customer or Supplier appearances to make villagers look and sound at home in
 
 ## Boss types
 
-Mods can register a `CustomerBossProvider` in
-`CustomerBossRegistries.bosses()` during initialization. Each provider supplies
-a translated `getDisplayName()` component and creates a `CustomerBoss` for a
-newly spawned customer. A boss can override the customer's name, profession,
-appearance, goals, and offers. Boss spawning and selection settings will be
-added with the Bosses addon.
+See [Bosses]({{ '/bosses.html#mod-integration' | relative_url }}) for how to
+register a boss type from another mod.
 
 ## Quests
 

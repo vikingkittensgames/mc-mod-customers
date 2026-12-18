@@ -27,6 +27,7 @@ import com.vikingkittens.mc.customers.client.customer.CustomerSpawnerSnapshotMan
 import com.vikingkittens.mc.customers.client.customer.CustomerVillagerEntityRenderer;
 import com.vikingkittens.mc.customers.client.customer.CustomersDisplayCaseBlockEntityRenderer;
 import com.vikingkittens.mc.customers.client.customer.CustomersDisplayCaseBlockScreen;
+import com.vikingkittens.mc.customers.client.customer.bosses.CustomerAddonBossesScreen;
 import com.vikingkittens.mc.customers.client.customer.pets.CustomerAddonPetsScreen;
 import com.vikingkittens.mc.customers.client.supplier.SupplierSpawnerBlockScreen;
 import com.vikingkittens.mc.customers.client.supplier.SupplierSpawnerIconBlockEntityRenderer;
@@ -36,6 +37,7 @@ import com.vikingkittens.mc.customers.customer.CustomerPickupCounter;
 import com.vikingkittens.mc.customers.customer.CustomerSpawner;
 import com.vikingkittens.mc.customers.customer.CustomerSpawnerItem;
 import com.vikingkittens.mc.customers.customer.CustomersDisplayCase;
+import com.vikingkittens.mc.customers.customer.bosses.CustomerAddonBosses;
 import com.vikingkittens.mc.customers.customer.pets.CustomerAddonPets;
 import com.vikingkittens.mc.customers.supplier.Supplier;
 import com.vikingkittens.mc.customers.supplier.SupplierSpawner;
@@ -86,6 +88,7 @@ public final class CustomersClientRegistrations {
     }
 
     private static void registerScreens() {
+        MenuRegistry.registerScreenFactory(CustomerAddonBosses.MENU.get(), CustomerAddonBossesScreen::new);
         MenuRegistry.registerScreenFactory(CustomerAddonPets.MENU.get(), CustomerAddonPetsScreen::new);
         MenuRegistry.registerScreenFactory(
                 CustomerSpawner.CUSTOMER_SPAWNER_MENU.get(),

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "entries": [{"type": "minecraft:item", "name": "customers:customer_addon_bosses"}]
+    }
+  ],
+  "random_sequence": "customers:blocks/customer_addon_bosses"
+}
