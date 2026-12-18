@@ -54,6 +54,7 @@ public abstract class CustomerBoss {
     public void updateOffers(MerchantOffers offers) {}
 
     public final void apply() {
+        MerchantOffers offers = customer.getOffers();
         ResourceKey<VillagerProfession> profession = getProfession();
         if (profession != null) {
             customer.setVillagerData(VillagerCUtils.withProfession(
@@ -68,7 +69,6 @@ public abstract class CustomerBoss {
             customer.setVillagerName(name);
         }
         updateGoals(((CustomerPetMobAccessor) customer).customers$getGoalSelector());
-        MerchantOffers offers = customer.getOffers();
         updateOffers(offers);
         customer.setOffers(offers);
     }
