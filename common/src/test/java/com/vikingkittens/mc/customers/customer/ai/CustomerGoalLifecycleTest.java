@@ -17,6 +17,7 @@ import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -69,15 +70,18 @@ class CustomerGoalLifecycleTest {
             fixture.moveCustomerTo(fixture.targetPosition);
             fixture.tick();
 
-            assertEquals(CustomerState.BUYING, fixture.state.get());
+            assertEquals(CustomerState.BEFORE_BUYING, fixture.state.get());
             seat.verify(() -> CustomerSeatEntity.trySit(
                     fixture.level,
                     fixture.targetPosition.below(),
                     fixture.customer
             ));
+            fixture.goalSelector.addGoal(0, new CustomerStartBuyingGoal(fixture.customer));
+            fixture.tickUntilState(CustomerState.BUYING);
             assertEquals(
                     List.of(
                             CustomerState.MOVING_TO_COUNTER,
+                            CustomerState.BEFORE_BUYING,
                             CustomerState.BUYING
                     ),
                     fixture.stateHistory
@@ -115,7 +119,9 @@ class CustomerGoalLifecycleTest {
 
             fixture.tick(2);
 
-            assertEquals(CustomerState.BUYING, fixture.state.get());
+            assertEquals(CustomerState.BEFORE_BUYING, fixture.state.get());
+            fixture.goalSelector.addGoal(0, new CustomerStartBuyingGoal(fixture.customer));
+            fixture.tickUntilState(CustomerState.BUYING);
             assertEquals(
                     List.of(
                             CustomerState.LINING_UP,
@@ -123,6 +129,7 @@ class CustomerGoalLifecycleTest {
                             CustomerState.WAITING_ON_LEADER,
                             CustomerState.INITIALIZING,
                             CustomerState.MOVING_TO_COUNTER,
+                            CustomerState.BEFORE_BUYING,
                             CustomerState.BUYING
                     ),
                     fixture.stateHistory
@@ -134,6 +141,36 @@ class CustomerGoalLifecycleTest {
             ));
         }
     }
+
+    @Test
+    void buyingTransitionsReachThankingWithoutGettingStuck() {
+        GoalFixture fixture = new GoalFixture(CustomerState.INITIALIZING);
+        when(fixture.customer.getOffers()).thenReturn(new MerchantOffers());
+        fixture.goalSelector.addGoal(0, new CustomerStartBuyingGoal(fixture.customer));
+        fixture.goalSelector.addGoal(0, new CustomerStopBuyingGoal(fixture.customer));
+        fixture.goalSelector.addGoal(0, new CustomerThankGoal(fixture.customer));
+
+        try (
+                MockedStatic<CustomerCounter> counter = fixture.mockCounterSearch();
+                MockedStatic<CustomerSeatEntity> seat = mockStatic(CustomerSeatEntity.class)
+        ) {
+            fixture.tick();
+            fixture.moveCustomerTo(fixture.targetPosition);
+            fixture.tickUntilState(CustomerState.THANKING);
+
+            assertEquals(
+                    List.of(
+                            CustomerState.MOVING_TO_COUNTER,
+                            CustomerState.BEFORE_BUYING,
+                            CustomerState.BUYING,
+                            CustomerState.DONE_BUYING,
+                            CustomerState.THANKING
+                    ),
+                    fixture.stateHistory
+            );
+        }
+    }
+
     @Test
     void lineupGoalCanExecuteMultipleTimesForTheSameCustomer() {
         GoalFixture fixture = new GoalFixture(CustomerState.INITIALIZING);
@@ -602,6 +639,13 @@ class CustomerGoalLifecycleTest {
             for (int index = 0; index < count; index++) {
                 tick();
             }
+        }
+
+        private void tickUntilState(CustomerState expected) {
+            for (int index = 0; index < 20 && state.get() != expected; index++) {
+                tick();
+            }
+            assertEquals(expected, state.get());
         }
 
         private void moveCustomerTo(BlockPos position) {

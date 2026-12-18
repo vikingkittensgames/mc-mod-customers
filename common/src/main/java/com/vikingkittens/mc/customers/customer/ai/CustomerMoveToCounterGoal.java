@@ -182,7 +182,7 @@ public class CustomerMoveToCounterGoal extends MobMoveToGoal {
                 customer.lookAt(EntityAnchorArgument.Anchor.EYES, counterPosition.getCenter());
             }
             CustomerSeatEntity.trySit(customer.level(), targetPos.below(), customer);
-            customer.setState(CustomerState.BUYING);
+            customer.setState(CustomerState.BEFORE_BUYING);
             customer.setHealth(customer.getMaxHealth());
         }
     }

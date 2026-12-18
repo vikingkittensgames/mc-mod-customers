@@ -715,8 +715,15 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     public void setAdditionalProperties(Map<String, String> additionalProperties) {
         entityData.set(
                 DATA_ADDITIONAL_PROPERTIES,
-                CustomersVillagerAppearancePersistence.toSynchedData(Map.copyOf(additionalProperties))
+                CustomersVillagerAppearancePersistence.toSynchedData(
+                        CustomersVillagerAppearancePersistence.mergeAdditionalProperties(
+                                getAdditionalProperties(), additionalProperties))
         );
+    }
+
+    @Override
+    public void clearAdditionalProperties() {
+        entityData.set(DATA_ADDITIONAL_PROPERTIES, new CompoundTag());
     }
 
     @Override
@@ -828,7 +835,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     ) {
         setAppearanceId(appearanceId);
         setVariationSeed(variationSeed);
-        setAdditionalProperties(Map.of());
+        clearAdditionalProperties();
         setSpawnerMode(spawnerMode);
         setSpecial(special);
     }
@@ -1138,6 +1145,8 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
         );
         goalSelector.addGoal(0, new CustomerLineUpGoal(this, 0.5));
         goalSelector.addGoal(0, new CustomerWaitOnLeaderGoal(this));
+        goalSelector.addGoal(0, new CustomerStartBuyingGoal(this));
+        goalSelector.addGoal(0, new CustomerStopBuyingGoal(this));
         goalSelector.addGoal(0, new CustomerThankGoal(this));
         goalSelector.addGoal(0, new CustomerGiveUpGoal(this));
         goalSelector.addGoal(0, new CustomerMoveToSpawnGoal(this, 0.5));

@@ -262,6 +262,12 @@ public static VillagerData withTypeAndProfession(
         ResourceKey<VillagerProfession> profession
 );
 
+public static VillagerData withProfession(
+        VillagerData data,
+        RegistryAccess registries,
+        ResourceKey<VillagerProfession> profession
+);
+
 public static ResourceLocation getProfessionId(VillagerData data);
 
 public static boolean hasProfession(
@@ -273,6 +279,7 @@ public static boolean hasProfession(
 | Behavior | Minecraft 1.21.1 | Minecraft 1.21.11 |
 | --- | --- | --- |
 | Assign type and profession | Resolve direct registry values and construct or update `VillagerData` | Use registry-aware `withType` and `withProfession` |
+| Assign profession only | Resolve the direct registry value and update `VillagerData` | Use registry-aware `withProfession` |
 | Compare profession | Compare the direct profession value | Compare the profession holder using its registry key |
 | Read the profession ID | Look up the current profession value in the built-in registry | Read the registry key from the current profession holder |
 

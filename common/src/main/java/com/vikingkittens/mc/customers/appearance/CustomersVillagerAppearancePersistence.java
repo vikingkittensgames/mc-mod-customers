@@ -1,5 +1,6 @@
 package com.vikingkittens.mc.customers.appearance;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,15 @@ public final class CustomersVillagerAppearancePersistence {
 
     private CustomersVillagerAppearancePersistence() {}
 
+    public static Map<String, String> mergeAdditionalProperties(
+            Map<String, String> existing,
+            Map<String, String> updates
+    ) {
+        Map<String, String> merged = new HashMap<>(existing);
+        merged.putAll(updates);
+        return Map.copyOf(merged);
+    }
+
     public static void read(
             DataReader input,
             CustomersVillager villager
@@ -37,6 +47,7 @@ public final class CustomersVillagerAppearancePersistence {
                             .ifPresent(value -> additionalProperties.put(key, value))
             );
         }
+        villager.clearAdditionalProperties();
         villager.setAdditionalProperties(additionalProperties);
     }
 

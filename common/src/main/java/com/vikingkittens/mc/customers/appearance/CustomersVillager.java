@@ -42,6 +42,16 @@ public interface CustomersVillager {
 
     void setAdditionalProperties(Map<String, String> additionalProperties);
 
+    void clearAdditionalProperties();
+
+    default void setAdditionalProperty(String key, String value) {
+        setAdditionalProperties(Map.of(key, value));
+    }
+
+    default @Nullable String getAdditionalProperty(String key) {
+        return getAdditionalProperties().get(key);
+    }
+
     void setVillagerName(Component name);
 
     boolean isVillagerSitting();

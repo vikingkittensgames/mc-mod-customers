@@ -36,6 +36,16 @@ public final class VillagerCUtils {
         return BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession());
     }
 
+    public static VillagerData withProfession(
+            VillagerData data,
+            RegistryAccess registries,
+            ResourceKey<VillagerProfession> profession
+    ) {
+        VillagerProfession value = registries.registryOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(profession);
+        return data.setProfession(value);
+    }
+
     public static boolean hasProfession(
             VillagerData data,
             ResourceKey<VillagerProfession> profession

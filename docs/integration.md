@@ -53,6 +53,15 @@ Spawner presets let a mod or modpack provide ready-to-place Customer and Supplie
 
 Add Customer or Supplier appearances to make villagers look and sound at home in your mod or modpack. Spawners can select which appearances to use. See the [Appearances guide]({{ '/appearances/' | relative_url }}) for available appearance options and custom integration.
 
+## Boss types
+
+Mods can register a `CustomerBossProvider` in
+`CustomerBossRegistries.bosses()` during initialization. Each provider supplies
+a translated `getDisplayName()` component and creates a `CustomerBoss` for a
+newly spawned customer. A boss can override the customer's name, profession,
+appearance, goals, and offers. Boss spawning and selection settings will be
+added with the Bosses addon.
+
 ## Quests
 
 You can build packages of quests around your Customers theme, such as a shop opening, a breakfast shift, or a supplier supply chain. Customers includes event-aware tasks for FTB Quests that can track those goals. See [FTB Quests Integration]({{ '/advancements/ftb-quests.html' | relative_url }}) for task setup and examples.

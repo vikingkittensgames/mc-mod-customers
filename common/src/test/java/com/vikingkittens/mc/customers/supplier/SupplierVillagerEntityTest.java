@@ -75,6 +75,7 @@ class SupplierVillagerEntityTest {
                 TEST_APPEARANCE
         );
         doNothing().when(supplier).setVariationSeed(0.25F);
+        doNothing().when(supplier).clearAdditionalProperties();
         doNothing().when(supplier).setAdditionalProperties(Map.of());
         when(input.getBlockPos("SpawnerPos")).thenReturn(Optional.of(spawnerPos));
         when(input.getBlockPos("SpawnPos")).thenReturn(Optional.of(spawnPos));
@@ -88,6 +89,7 @@ class SupplierVillagerEntityTest {
                 TEST_APPEARANCE
         );
         verify(supplier).setVariationSeed(0.25F);
+        verify(supplier).clearAdditionalProperties();
         verify(supplier).setAdditionalProperties(Map.of());
     }
     @Test

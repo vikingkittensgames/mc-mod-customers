@@ -14,6 +14,8 @@ import com.vikingkittens.mc.customers.compatability.persistence.DataReader;
 import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -104,6 +106,7 @@ class CustomersVillagerAppearancePersistenceTest {
 
         CustomersVillagerAppearancePersistence.read(input, villager);
 
+        verify(villager).clearAdditionalProperties();
         verify(villager).setAdditionalProperties(Map.of("culture", "millenaire:norman"));
     }
 
@@ -116,6 +119,7 @@ class CustomersVillagerAppearancePersistenceTest {
 
         CustomersVillagerAppearancePersistence.read(input, villager);
 
+        verify(villager).clearAdditionalProperties();
         verify(villager).setAdditionalProperties(Map.of());
     }
 
@@ -150,5 +154,30 @@ class CustomersVillagerAppearancePersistenceTest {
                         CustomersVillagerAppearancePersistence.toSynchedData(properties)
                 )
         );
+    }
+
+    @Test
+    void mergesPropertiesAndReplacesMatchingKeys() {
+        assertEquals(Map.of(
+                "boss:phase", "one",
+                "appearance:style", "classic",
+                "shared", "new"
+        ), CustomersVillagerAppearancePersistence.mergeAdditionalProperties(
+                Map.of("appearance:style", "classic", "shared", "old"),
+                Map.of("boss:phase", "one", "shared", "new")
+        ));
+    }
+
+    @Test
+    void readsAndSetsOneProperty() {
+        CustomersVillager villager = mock(CustomersVillager.class, CALLS_REAL_METHODS);
+        when(villager.getAdditionalProperties()).thenReturn(Map.of("boss:phase", "two"));
+
+        assertEquals("two", villager.getAdditionalProperty("boss:phase"));
+        assertNull(villager.getAdditionalProperty("boss:missing"));
+
+        villager.setAdditionalProperty("boss:rounds", "3");
+
+        verify(villager).setAdditionalProperties(Map.of("boss:rounds", "3"));
     }
 }

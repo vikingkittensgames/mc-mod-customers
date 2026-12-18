@@ -174,6 +174,7 @@ class CustomerVillagerEntityTest {
                 ResourceLocation.parse("customers:monsters");
         doNothing().when(customer).setAppearanceId(appearance);
         doNothing().when(customer).setVariationSeed(0.75F);
+        doNothing().when(customer).clearAdditionalProperties();
         doNothing().when(customer).setAdditionalProperties(Map.of());
         doNothing().when(customer).setSpawnerMode(CustomerSpawnerMode.NIGHT);
         doNothing().when(customer).setSpecial(true);
@@ -190,6 +191,7 @@ class CustomerVillagerEntityTest {
 
         verify(customer).setAppearanceId(appearance);
         verify(customer).setVariationSeed(0.75F);
+        verify(customer).clearAdditionalProperties();
         verify(customer).setAdditionalProperties(Map.of());
         verify(customer).setSpawnerMode(CustomerSpawnerMode.NIGHT);
         verify(customer).setSpecial(true);

@@ -57,6 +57,8 @@ class CustomerThankGoalTest {
 
         assertFalse(goal.canUse());
         offers.clear();
+        assertFalse(goal.canUse());
+        when(customer.getState()).thenReturn(CustomerState.DONE_BUYING);
         assertTrue(goal.canUse());
 
         goal.start();
