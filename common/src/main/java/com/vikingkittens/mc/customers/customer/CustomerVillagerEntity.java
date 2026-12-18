@@ -1321,15 +1321,15 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
         }
     }
 
-    public void sentPlayersMessage(Component message) {
+    public void sendPlayersMessage(Component message) {
         if (!LevelCUtils.isClientSide(level()) && level().getBlockEntity(spawnerPos) instanceof CustomerSpawnerBlockEntity spawner) {
-            spawner.sentPlayersMessage(message);
+            spawner.sendPlayersMessage(message);
         }
     }
 
-    public void sentPlayersChat(Component message) {
+    public void sendPlayersChat(Component message) {
         if (!LevelCUtils.isClientSide(level()) && level().getBlockEntity(spawnerPos) instanceof CustomerSpawnerBlockEntity spawner) {
-            spawner.sentPlayersChat(message);
+            spawner.sendPlayersChat(message);
         }
     }
 

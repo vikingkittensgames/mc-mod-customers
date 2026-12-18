@@ -68,7 +68,7 @@ class CustomerThankGoalTest {
 
         ArgumentCaptor<Component> message =
                 ArgumentCaptor.forClass(Component.class);
-        verify(customer).sentPlayersMessage(message.capture());
+        verify(customer).sendPlayersMessage(message.capture());
         TranslatableContents contents =
                 (TranslatableContents)message.getValue().getContents();
 

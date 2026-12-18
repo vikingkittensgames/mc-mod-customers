@@ -9,6 +9,7 @@ import java.util.Queue;
 import dev.architectury.registry.menu.ExtendedMenuProvider;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -126,6 +127,9 @@ public final class CustomerAddonBossesBlockEntity
                 if (!providers.isEmpty()) {
                     CustomerBossProvider provider = providers.get(event.level().getRandom().nextInt(providers.size()));
                     provider.upgradeToBoss(event.customer()).apply();
+                    spawner.sendPlayersTitle(Component.translatable("messages.customers.boss_incoming")
+                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+                    spawner.sendPlayersSound(CustomerAddonBosses.TIMPANI_ID);
                     bossSpawnAtPercentages.remove();
                     numBossesSpawned++;
                 }

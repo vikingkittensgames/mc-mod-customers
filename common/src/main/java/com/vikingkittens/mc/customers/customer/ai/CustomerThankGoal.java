@@ -73,7 +73,7 @@ public class CustomerThankGoal extends MobTimedGoal {
         super.tick();
         if (!messageSent && ticksSinceStart >= 20 * 1) {
             messageSent = true;
-            customer.sentPlayersMessage(ComponentCUtils.withColor(
+            customer.sendPlayersMessage(ComponentCUtils.withColor(
                     createThankYouMessage(customer.getRandom(), lastTradedItem), 0x36991C
             ));
         }

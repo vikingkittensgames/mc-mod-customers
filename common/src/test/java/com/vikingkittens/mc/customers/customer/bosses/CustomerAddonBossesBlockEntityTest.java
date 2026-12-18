@@ -6,9 +6,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -29,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -93,6 +96,9 @@ class CustomerAddonBossesBlockEntityTest {
 
         verify(provider).upgradeToBoss(firstCustomer);
         verify(firstBoss).apply();
+        verify(spawner).sendPlayersTitle(Component.translatable("messages.customers.boss_incoming")
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        verify(spawner).sendPlayersSound(CustomerAddonBosses.TIMPANI_ID);
         verifyNoMoreInteractions(provider);
         assertEquals(List.of(0.6F), List.copyOf(pending));
 
@@ -101,6 +107,9 @@ class CustomerAddonBossesBlockEntityTest {
 
         verify(provider).upgradeToBoss(secondCustomer);
         verify(secondBoss).apply();
+        verify(spawner, times(2)).sendPlayersTitle(Component.translatable("messages.customers.boss_incoming")
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        verify(spawner, times(2)).sendPlayersSound(CustomerAddonBosses.TIMPANI_ID);
         verifyNoMoreInteractions(provider);
         assertTrue(pending.isEmpty());
     }

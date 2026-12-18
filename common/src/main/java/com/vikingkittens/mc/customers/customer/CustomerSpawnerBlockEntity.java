@@ -1544,7 +1544,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         }
         super.setRemoved();
     }
-    public void sentPlayersMessage(Component message) {
+    public void sendPlayersMessage(Component message) {
         if (!LevelCUtils.isClientSide(level)) {
             for (UUID playerId : playerIds) {
                 try {
@@ -1557,7 +1557,35 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
         }
     }
 
-    public void sentPlayersChat(Component message) {
+    public void sendPlayersTitle(Component title) {
+        if (!LevelCUtils.isClientSide(level)) {
+            for (UUID playerId : playerIds) {
+                try {
+                    if (level.getPlayerByUUID(playerId) instanceof ServerPlayer player) {
+                        PlayerCUtils.sendTitle(player, title, 10, 130, 10);
+                    }
+                } catch (Throwable t) {
+                    LOGGER.warn("Unable to send title to player because of error", t);
+                }
+            }
+        }
+    }
+
+    public void sendPlayersSound(ResourceLocation soundId) {
+        if (!LevelCUtils.isClientSide(level)) {
+            for (UUID playerId : playerIds) {
+                try {
+                    if (level.getPlayerByUUID(playerId) instanceof ServerPlayer player) {
+                        PlayerCUtils.sendSound(player, soundId);
+                    }
+                } catch (Throwable t) {
+                    LOGGER.warn("Unable to send sound to player because of error", t);
+                }
+            }
+        }
+    }
+
+    public void sendPlayersChat(Component message) {
         if (!LevelCUtils.isClientSide(level)) {
             for (UUID playerId : playerIds) {
                 try {
@@ -1678,25 +1706,25 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                 spawnerMode.getTitle(),
                 (int)(scoreboardGetPercentage() * 100) + "%"
         ), color);
-        sentPlayersMessage(summary);
+        sendPlayersMessage(summary);
 
-        sentPlayersChat(summary);
-        sentPlayersChat(ComponentCUtils.withColor(Component.translatable(
+        sendPlayersChat(summary);
+        sendPlayersChat(ComponentCUtils.withColor(Component.translatable(
                 "messages.customers.scoreboard.detail.total_customers",
                 totalCustomers
         ), color));
-        sentPlayersChat(ComponentCUtils.withColor(Component.translatable(
+        sendPlayersChat(ComponentCUtils.withColor(Component.translatable(
                 "messages.customers.scoreboard.detail.customers_served",
                 numCustomersServed
         ), color));
-        sentPlayersChat(ComponentCUtils.withColor(Component.translatable(
+        sendPlayersChat(ComponentCUtils.withColor(Component.translatable(
                 "messages.customers.scoreboard.detail.customers_gave_up",
                 numCustomersGaveUp
         ), color));
         for (UUID playerId : itemsServed.playerScores().keySet()) {
             try {
                 Player player = level.getPlayerByUUID(playerId);
-                sentPlayersChat(ComponentCUtils.withColor(Component.translatable(
+                sendPlayersChat(ComponentCUtils.withColor(Component.translatable(
                         "messages.customers.scoreboard.detail.player_served_items",
                         player.getDisplayName(),
                         itemsServed.playerScores().get(playerId),

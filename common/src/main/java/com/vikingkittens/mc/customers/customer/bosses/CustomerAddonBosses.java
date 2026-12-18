@@ -5,6 +5,8 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -22,6 +24,12 @@ public final class CustomerAddonBosses {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Customers.MODID, Registries.ITEM);
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Customers.MODID, Registries.MENU);
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Customers.MODID, Registries.SOUND_EVENT);
+    public static final ResourceLocation TIMPANI_ID =
+            ResourceLocation.fromNamespaceAndPath(Customers.MODID, "timpani");
+    public static final RegistrySupplier<SoundEvent> TIMPANI =
+            SOUNDS.register("timpani", () -> SoundEvent.createVariableRangeEvent(TIMPANI_ID));
 
     public static final RegistrySupplier<CustomerAddonBossesBlock> BLOCK = BLOCKS.register(
             ID, () -> new CustomerAddonBossesBlock(BlockBehaviour.Properties.of().strength(2.0F)));
@@ -40,5 +48,6 @@ public final class CustomerAddonBosses {
         BLOCK_ENTITIES.register();
         ITEMS.register();
         MENUS.register();
+        SOUNDS.register();
     }
 }

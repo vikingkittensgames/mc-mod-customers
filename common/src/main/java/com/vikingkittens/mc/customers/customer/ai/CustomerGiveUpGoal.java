@@ -72,7 +72,7 @@ public class CustomerGiveUpGoal extends MobTimedGoal {
         super.tick();
         if (!messageSent && ticksSinceStart >= 20 * 1) {
             messageSent = true;
-            customer.sentPlayersMessage(ComponentCUtils.withColor(
+            customer.sendPlayersMessage(ComponentCUtils.withColor(
                     createGiveUpMessage(customer.getRandom(), customer.getOffers()), 0xFF0000
             ));
         }

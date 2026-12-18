@@ -199,6 +199,9 @@ public static void sendActionBarMessage(
         Component message
 );
 
+public static void sendTitle(ServerPlayer player, Component title, int fadeIn, int stay, int fadeOut);
+public static void sendSound(ServerPlayer player, ResourceLocation soundId);
+
 public static ServerLevel getServerLevel(ServerPlayer player);
 ```
 
@@ -206,6 +209,8 @@ public static ServerLevel getServerLevel(ServerPlayer player);
 | --- | --- | --- |
 | `sendSystemMessage` | `player.sendSystemMessage(message)` | `player.displayClientMessage(message, false)` |
 | `sendActionBarMessage` | `player.displayClientMessage(message, true)` | `player.displayClientMessage(message, true)` |
+| `sendTitle` | Send title timing and text packets through `player.connection` | Use the version's title packet API |
+| `sendSound` | Look up the sound ID and call `player.playNotifySound(...)` | Use the version's sound registry and player API |
 | `getServerLevel` | `player.serverLevel()` | `player.level()` |
 
 ### InteractionCUtils

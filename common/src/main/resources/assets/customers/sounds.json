@@ -17,6 +17,15 @@
       }
     ]
   },
+  "timpani": {
+    "sounds": [
+      {
+        "name": "customers:timpani",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "tada": {
     "sounds": [
       {
