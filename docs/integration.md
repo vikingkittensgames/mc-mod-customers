@@ -36,6 +36,7 @@ ID exactly and can be combined with `spawner_location` and the other trigger pro
 | Event field and payload | When it fires | Additional payload accessors |
 | --- | --- | --- |
 | `CustomerEvents.CUSTOMER_SPAWNED` / `CustomerSpawned` | A Customer Spawner successfully spawns and initializes a customer. | `customer()` (CustomerVillagerEntity). |
+| `CustomerEvents.SPAWNING_STOPPED` / `SpawningStopped` | A Customer Spawner transitions from spawning to idle. | None. |
 | `CustomerEvents.ITEM_SERVED` / `ItemServed` | A requested item transaction with a customer completes. | `playerId()` (nullable UUID), `customerId()` (UUID), `customerProfession()` (ResourceLocation), `servedItem()` and `costItem()` (ItemStack), `isPetItem()` (boolean). |
 | `CustomerEvents.CUSTOMER_SERVED` / `CustomerServed` | A player completes service for a customer. | `playerId()` (nullable UUID), `customerId()` (UUID), `customerProfession()` (ResourceLocation), `servedItem()` and `costItem()` (ItemStack), `isPetItem()` (boolean). |
 | `CustomerEvents.SHIFT_FINISHED` / `ShiftFinished` | A customer shift ends and its results are calculated. | `activeLevel()` (int), `percentage()` (float score), `totalCustomers()`, `numCustomersServed()`, `numCustomersGaveUp()`, `totalItemsWanted()`, `automatedItemsCrafted()`, `automatedItemsServed()` (ints), `playerItemsCrafted()` and `playerItemsServed()` (maps from player UUID to count). |

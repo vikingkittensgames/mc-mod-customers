@@ -16,7 +16,7 @@ class CustomerBossRobinProviderTest {
     void createsRobinWithTheExpectedProfessionAndDistinctTranslatedNames() {
         CustomerBossRobinProvider provider = new CustomerBossRobinProvider();
         CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
-        CustomerBossRobin boss = assertInstanceOf(CustomerBossRobin.class, provider.create(customer));
+        CustomerBossRobin boss = assertInstanceOf(CustomerBossRobin.class, provider.upgradeToBoss(customer));
 
         assertEquals(ResourceLocation.parse("customers:customer_boss_robin"), boss.getProfession().location());
         assertEquals(Component.translatable("customer_boss.customers.robin"), provider.getDisplayName());

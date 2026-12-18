@@ -26,6 +26,8 @@ import com.vikingkittens.mc.customers.common.SpawnerPresets;
 public final class CustomerEvents {
     public static final Event<Consumer<CustomerSpawned>> CUSTOMER_SPAWNED =
             EventFactory.createConsumerLoop(CustomerSpawned.class);
+    public static final Event<Consumer<SpawningStopped>> SPAWNING_STOPPED =
+            EventFactory.createConsumerLoop(SpawningStopped.class);
     public static final Event<Consumer<ItemServed>> ITEM_SERVED = EventFactory.createConsumerLoop(ItemServed.class);
     public static final Event<Consumer<CustomerServed>> CUSTOMER_SERVED =
             EventFactory.createConsumerLoop(CustomerServed.class);
@@ -43,6 +45,7 @@ public final class CustomerEvents {
     static void publish(CustomerEvent event) {
         switch (event) {
             case CustomerSpawned spawned -> CUSTOMER_SPAWNED.invoker().accept(spawned);
+            case SpawningStopped stopped -> SPAWNING_STOPPED.invoker().accept(stopped);
             case ItemServed itemServed -> ITEM_SERVED.invoker().accept(itemServed);
             case CustomerServed customerServed -> CUSTOMER_SERVED.invoker().accept(customerServed);
             case ShiftFinished shiftFinished -> SHIFT_FINISHED.invoker().accept(shiftFinished);
@@ -91,6 +94,12 @@ public final class CustomerEvents {
         }
 
         public CustomerVillagerEntity customer() { return customer; }
+    }
+
+    public static final class SpawningStopped extends CustomerEvent {
+        public SpawningStopped(ServerLevel level, BlockPos spawnerPosition, CustomerSpawnerMode spawnerMode) {
+            super(level, spawnerPosition, spawnerMode);
+        }
     }
 
     public abstract static class ServedEvent extends CustomerEvent {

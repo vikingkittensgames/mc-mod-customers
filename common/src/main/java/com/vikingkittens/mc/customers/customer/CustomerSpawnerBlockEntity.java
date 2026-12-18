@@ -241,6 +241,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
     private long updateDelayTicks = 0;
     private final List<CustomerSpawnerLevelSettings> levelSettings = new ArrayList<>();
     private long spawnCheckTicks = 0;
+    private boolean isSpawning = false;
     private final Set<UUID> customerIds = new HashSet<>();
     private final Map<BlockPos, List<UUID>> reservedTargetCounterPositions = new HashMap<>();
     private final CustomerCounterCache counterCache = new CustomerCounterCache();
@@ -1965,6 +1966,7 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                 }
                 entity.lastShouldSpawn = shouldSpawn;
                 if (shouldSpawn) {
+                    entity.isSpawning = true;
                     float progress = entity.getProgress();
                     int maxCustomers = CustomerSpawnerMode.getVariedMaxCustomers(
                             spawnerMode,
@@ -2006,6 +2008,12 @@ public class CustomerSpawnerBlockEntity extends BlockEntity implements MenuProvi
                         entity.progressBar.setVisible(false);
                     }
                 } else {
+                    if (entity.isSpawning) {
+                        entity.isSpawning = false;
+                        if (level instanceof ServerLevel serverLevel) {
+                            entity.publishEvent(new CustomerEvents.SpawningStopped(serverLevel, pos, spawnerMode));
+                        }
+                    }
                     if (CustomerSpawnerMode.shouldRemoveCustomers(spawnerMode)) {
                         for (UUID customerId : entity.customerIds) {
                             Entity customerEntity = ((ServerLevel)level).getEntity(customerId);

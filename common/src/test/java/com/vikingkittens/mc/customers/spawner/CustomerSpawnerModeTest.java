@@ -59,13 +59,17 @@ class CustomerSpawnerModeTest {
     }
 
     @Test
-    void continuousAndManualAlwaysSpawnAndNeverShowProgress() {
+    void continuousAndManualAlwaysSpawn() {
         for (int minuteOfDay : new int[] {0, clockMinute(5, 0), clockMinute(12, 0), clockMinute(23, 59)}) {
             assertTrue(CustomerSpawnerMode.shouldSpawn(CustomerSpawnerMode.CONTINUOUS, ticksSinceMidnightAtMinute(minuteOfDay)));
             assertTrue(CustomerSpawnerMode.shouldSpawn(CustomerSpawnerMode.MANUAL, ticksSinceMidnightAtMinute(minuteOfDay)));
-            assertEquals(0.0F, CustomerSpawnerMode.generateProgress(CustomerSpawnerMode.CONTINUOUS, ticksSinceMidnightAtMinute(minuteOfDay)), EPSILON);
-            assertEquals(0.0F, CustomerSpawnerMode.generateProgress(CustomerSpawnerMode.MANUAL, ticksSinceMidnightAtMinute(minuteOfDay)), EPSILON);
         }
+    }
+
+    @Test
+    void continuousAndManualReportZeroProgressWithoutASpawnerClock() {
+        assertEquals(0.0F, CustomerSpawnerMode.generateProgress(CustomerSpawnerMode.CONTINUOUS, -1L), EPSILON);
+        assertEquals(0.0F, CustomerSpawnerMode.generateProgress(CustomerSpawnerMode.MANUAL, -1L), EPSILON);
     }
 
     @Test
@@ -144,6 +148,20 @@ class CustomerSpawnerModeTest {
 
     private static Stream<Arguments> progressCases() {
         return Stream.of(
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(0, 0), 0.5F),
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(4, 59), 599.0F / 600.0F),
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(5, 0), 0.0F),
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(12, 0), 0.5F),
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(18, 59), 839.0F / 840.0F),
+                Arguments.of(CustomerSpawnerMode.CONTINUOUS, clockMinute(19, 0), 0.0F),
+
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(0, 0), 0.5F),
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(4, 59), 599.0F / 600.0F),
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(5, 0), 0.0F),
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(12, 0), 0.5F),
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(18, 59), 839.0F / 840.0F),
+                Arguments.of(CustomerSpawnerMode.MANUAL, clockMinute(19, 0), 0.0F),
+
                 Arguments.of(CustomerSpawnerMode.DAY, clockMinute(4, 59), 0.0F),
                 Arguments.of(CustomerSpawnerMode.DAY, clockMinute(5, 0), 0.0F),
                 Arguments.of(CustomerSpawnerMode.DAY, clockMinute(12, 0), 0.5F),

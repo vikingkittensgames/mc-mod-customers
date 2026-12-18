@@ -53,13 +53,17 @@ public enum CustomerSpawnerMode implements StringRepresentable {
         int minuteOfDay = timeToMinuteOfDay(timeOfDay);
 
         return switch (spawnerMode) {
-            case DAY -> minuteOfDay >= DAY_START && minuteOfDay < DAY_END;
+            case DAY -> isDaytime(minuteOfDay);
             case NIGHT -> minuteOfDay >= NIGHT_START || minuteOfDay < NIGHT_END;
             case BREAKFAST -> minuteOfDay >= BREAKFAST_START && minuteOfDay < BREAKFAST_END;
             case LUNCH -> minuteOfDay >= LUNCH_START && minuteOfDay < LUNCH_END;
             case DINNER -> minuteOfDay >= DINNER_START && minuteOfDay < DINNER_END;
             default -> true;
         };
+    }
+
+    private static boolean isDaytime(int minuteOfDay) {
+        return minuteOfDay >= DAY_START && minuteOfDay < DAY_END;
     }
 
     public static int getVariedMaxCustomers(
@@ -118,7 +122,14 @@ public enum CustomerSpawnerMode implements StringRepresentable {
             case BREAKFAST -> generateProgress(minuteOfDay, BREAKFAST_START, BREAKFAST_END);
             case LUNCH -> generateProgress(minuteOfDay, LUNCH_START, LUNCH_END);
             case DINNER -> generateProgress(minuteOfDay, DINNER_START, DINNER_END);
-            default -> 0.0F;
+            default -> {
+                if (timeOfDay < 0L) {
+                    yield 0.0F;
+                }
+                yield isDaytime(minuteOfDay)
+                        ? generateProgress(minuteOfDay, DAY_START, DAY_END)
+                        : generateProgress(minuteOfDay, NIGHT_START, NIGHT_END);
+            }
         };
     }
 

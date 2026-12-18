@@ -13,8 +13,10 @@ a row to **None** to leave it out of the boss selection. Each row has an optiona
 **Bonus** slot for the item stack the boss will drop when satisfied. Breaking
 the addon drops the bonus items stored across all levels.
 
-The addon saves these settings. Boss spawning and bonus payouts are planned
-for a later update.
+When a boss is due, the next customer that spawns takes on a randomly selected
+enabled boss type. In Continuous and Manual modes, the Bosses addon measures
+progress through the spawner's day (05:00 to 19:00) or night (19:00 to 05:00).
+Bonus payouts are planned for a later update.
 
 ## Rory
 
@@ -34,9 +36,10 @@ Landry is listed as **Landry - I want more!** and appears in game as **Landry**.
 
 Mods can register a `CustomerBossProvider` in `CustomerBossRegistries.bosses()`
 during initialization. Each provider supplies a translated `getDisplayName()`
-component for the selection list and creates a `CustomerBoss` for a newly
-spawned customer. A boss can override the customer's name, profession,
-appearance, goals, and offers.
+component for the selection list. Its `upgradeToBoss(customer)` method returns
+a `CustomerBoss` for the newly spawned customer. The addon applies that boss,
+which can override the customer's name, profession, appearance, goals, and
+offers.
 
 Rory's provider ID is `customers:rory` and his profession ID is
 `customers:customer_boss_rory`.

@@ -18,7 +18,7 @@ public final class CustomerBossLandryProvider implements CustomerBossProvider {
     }
 
     @Override
-    public CustomerBoss create(CustomerVillagerEntity customer) {
+    public CustomerBoss upgradeToBoss(CustomerVillagerEntity customer) {
         return new CustomerBossLandry(customer);
     }
 }

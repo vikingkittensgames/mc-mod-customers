@@ -7,5 +7,5 @@ import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
 public interface CustomerBossProvider {
     Component getDisplayName();
 
-    CustomerBoss create(CustomerVillagerEntity customer);
+    CustomerBoss upgradeToBoss(CustomerVillagerEntity customer);
 }

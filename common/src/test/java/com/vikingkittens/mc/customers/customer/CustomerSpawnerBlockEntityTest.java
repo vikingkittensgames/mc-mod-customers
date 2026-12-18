@@ -23,11 +23,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -51,9 +53,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,6 +67,54 @@ class CustomerSpawnerBlockEntityTest {
     @AfterEach
     void clearLeaderboardCache() {
         CustomerLeaderboardCache.clear();
+    }
+
+    @Test
+    void publishesSpawningStoppedOnceWhenSpawningBecomesIdle() {
+        BlockEntityType<?> type = mock(BlockEntityType.class);
+        BlockState state = mock(BlockState.class);
+        ServerLevel level = mock(ServerLevel.class);
+        when(type.isValid(state)).thenReturn(true);
+        when(state.getValue(CustomerSpawnerBlock.STATE_SPAWN_MODE)).thenReturn(CustomerSpawnerMode.MANUAL);
+        when(level.dimension()).thenReturn(Level.OVERWORLD);
+        when(level.getEntitiesOfClass(eq(Player.class), any(), any())).thenReturn(List.of(mock(Player.class)));
+
+        var spawner = spy(new CustomerSpawnerBlockEntity(type, BlockPos.ZERO, state));
+        spawner.setLevel(level);
+        doNothing().when(spawner).updateState();
+        doNothing().when(spawner).updatePlayers();
+        doReturn(0).when(spawner).getMaxCustomers();
+        doReturn(0.0F).when(spawner).getProgress();
+
+        List<CustomerEvents.SpawningStopped> events = new ArrayList<>();
+        java.util.function.Consumer<CustomerEvents.SpawningStopped> listener = events::add;
+        Runnable tickSpawner = () -> {
+            for (int tick = 0; tick < 10; tick++) {
+                CustomerSpawnerBlockEntity.tick(level, BlockPos.ZERO, state, spawner);
+            }
+        };
+
+        CustomerEvents.SPAWNING_STOPPED.register(listener);
+        try {
+            doReturn(false).when(spawner).shouldBeSpawning();
+            tickSpawner.run();
+            assertTrue(events.isEmpty());
+
+            doReturn(true).when(spawner).shouldBeSpawning();
+            tickSpawner.run();
+            assertTrue(events.isEmpty());
+
+            doReturn(false).when(spawner).shouldBeSpawning();
+            tickSpawner.run();
+            tickSpawner.run();
+
+            assertEquals(1, events.size());
+            assertSame(level, events.getFirst().level());
+            assertEquals(BlockPos.ZERO, events.getFirst().spawnerPosition());
+            assertEquals(CustomerSpawnerMode.MANUAL, events.getFirst().spawnerMode());
+        } finally {
+            CustomerEvents.SPAWNING_STOPPED.unregister(listener);
+        }
     }
 
     @Test

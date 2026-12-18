@@ -16,7 +16,7 @@ class CustomerBossRoryProviderTest {
     void createsRoryWithTheExpectedProfessionAndDistinctTranslatedNames() {
         CustomerBossRoryProvider provider = new CustomerBossRoryProvider();
         CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
-        CustomerBossRory boss = assertInstanceOf(CustomerBossRory.class, provider.create(customer));
+        CustomerBossRory boss = assertInstanceOf(CustomerBossRory.class, provider.upgradeToBoss(customer));
 
         assertEquals(ResourceLocation.parse("customers:customer_boss_rory"), boss.getProfession().location());
         assertEquals(Component.translatable("customer_boss.customers.rory"), provider.getDisplayName());

@@ -16,7 +16,7 @@ class CustomerBossLandryProviderTest {
     void createsLandryWithTheExpectedProfessionAndDistinctTranslatedNames() {
         CustomerBossLandryProvider provider = new CustomerBossLandryProvider();
         CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
-        CustomerBossLandry boss = assertInstanceOf(CustomerBossLandry.class, provider.create(customer));
+        CustomerBossLandry boss = assertInstanceOf(CustomerBossLandry.class, provider.upgradeToBoss(customer));
 
         assertEquals(ResourceLocation.parse("customers:customer_boss_landry"), boss.getProfession().location());
         assertEquals(Component.translatable("customer_boss.customers.landry"), provider.getDisplayName());

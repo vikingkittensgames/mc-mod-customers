@@ -21,7 +21,7 @@ public final class CustomerBossRoryProvider implements CustomerBossProvider {
     }
 
     @Override
-    public CustomerBoss create(CustomerVillagerEntity customer) {
+    public CustomerBoss upgradeToBoss(CustomerVillagerEntity customer) {
         return new CustomerBossRory(customer);
     }
 }
