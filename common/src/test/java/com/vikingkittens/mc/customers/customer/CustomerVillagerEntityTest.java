@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,6 +26,7 @@ import com.vikingkittens.mc.customers.compatability.persistence.DataWriter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doNothing;
@@ -35,6 +37,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CustomerVillagerEntityTest {
+    @Test
+    void appliesBuyingScaleToNormalDimensions() {
+        EntityDimensions normal = EntityDimensions.scalable(0.6F, 1.95F);
+
+        assertSame(normal, CustomerVillagerEntity.dimensionsAtScale(normal, 1.0F));
+        EntityDimensions enlarged = CustomerVillagerEntity.dimensionsAtScale(normal, 1.25F);
+        assertEquals(0.75F, enlarged.width());
+        assertEquals(2.4375F, enlarged.height());
+        assertEquals(0.6F, normal.width());
+        assertEquals(1.95F, normal.height());
+    }
+
     @Test
     void recordsOnlyNewServingPlayers() {
         UUID existingPlayer = UUID.randomUUID();

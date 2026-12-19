@@ -35,9 +35,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
@@ -146,6 +148,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final String TAG_STATE = "CustomerState";
+    private static final String TAG_BUYING_COLLISION_SCALE = "BuyingCollisionScale";
     private static final String TAG_SPAWNER_POS = "SpawnerPos";
     private static final String TAG_SPAWN_POS = "SpawnPos";
     private static final String TAG_COUNTER_TARGET_BLOCK_POS = "CounterTargetBlockPos";
@@ -158,6 +161,8 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     private static final String TAG_APPEARANCE_SPECIAL =
             "CustomersAppearanceSpecial";
     private static final EntityDataAccessor<Integer> DATA_CUSTOMER_STATE = SynchedEntityData.defineId(CustomerVillagerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_ACTIVE_COLLISION_SCALE =
+            SynchedEntityData.defineId(CustomerVillagerEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> DATA_APPEARANCE =
             SynchedEntityData.defineId(
                     CustomerVillagerEntity.class,
@@ -269,6 +274,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     }
 
     private CustomerState state;
+    private float buyingCollisionScale = 1.0F;
     private long ticksInState = 0;
     private BlockPos spawnerPos;
     private BlockPos spawnPos;
@@ -620,6 +626,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CUSTOMER_STATE, -1);
+        builder.define(DATA_ACTIVE_COLLISION_SCALE, 1.0F);
         builder.define(
                 DATA_APPEARANCE,
                 CustomersVillagerAppearances.DEFAULT.toString()
@@ -628,6 +635,24 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
         builder.define(DATA_ADDITIONAL_PROPERTIES, new CompoundTag());
         builder.define(DATA_APPEARANCE_SPAWNER_MODE, -1);
         builder.define(DATA_APPEARANCE_SPECIAL, false);
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        float scale = entityData == null ? 1.0F : entityData.get(DATA_ACTIVE_COLLISION_SCALE);
+        return dimensionsAtScale(super.getDefaultDimensions(pose), scale);
+    }
+
+    static EntityDimensions dimensionsAtScale(EntityDimensions dimensions, float scale) {
+        return scale == 1.0F ? dimensions : dimensions.scale(scale);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_ACTIVE_COLLISION_SCALE.equals(key)) {
+            refreshDimensions();
+        }
     }
 
     @Override
@@ -870,10 +895,20 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
         setState(state, true);
     }
 
+    public void setBuyingCollisionScale(float scale) {
+        if (!Float.isFinite(scale) || scale <= 0.0F) {
+            throw new IllegalArgumentException("Buying collision scale must be positive and finite");
+        }
+        buyingCollisionScale = scale;
+    }
+
     private void setState(CustomerState state, boolean runEntryBehavior) {
         CustomerState previousState = this.state;
         this.state = state;
         entityData.set(DATA_CUSTOMER_STATE, state == null ? -1 : state.ordinal());
+        if (!LevelCUtils.isClientSide(level())) {
+            updateActiveCollisionScale();
+        }
         ticksInState = 0;
         ticksSinceTrade = 0;
         if (runEntryBehavior && previousState != state && state != null) {
@@ -882,6 +917,19 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
                 default -> {}
             }
         }
+    }
+
+    private void updateActiveCollisionScale() {
+        float target = getState() == CustomerState.BUYING ? buyingCollisionScale : 1.0F;
+        float current = entityData.get(DATA_ACTIVE_COLLISION_SCALE);
+        if (target > current) {
+            EntityDimensions enlarged =
+                    dimensionsAtScale(super.getDefaultDimensions(getPose()), target).scale(getScale());
+            if (!level().noCollision(this, enlarged.makeBoundingBox(position()))) {
+                return;
+            }
+        }
+        entityData.set(DATA_ACTIVE_COLLISION_SCALE, target);
     }
 
     private void scoreboardRegisterBuyingCustomer() {
@@ -1020,6 +1068,10 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     }
     void readCustomerData(DataReader input) {
         readAppearanceData(input);
+        input.getFloat(TAG_BUYING_COLLISION_SCALE).ifPresentOrElse(
+                this::setBuyingCollisionScale,
+                () -> CustomersVillagerAppearances.configureBuyingCollision(this)
+        );
         input.getString(TAG_STATE).ifPresent(stateName -> {
             try {
                 setState(CustomerState.valueOf(stateName), false);
@@ -1068,6 +1120,7 @@ public class CustomerVillagerEntity extends Villager implements CustomersVillage
     }
     void writeCustomerData(DataWriter output) {
         CustomersVillagerAppearancePersistence.write(output, this);
+        output.putFloat(TAG_BUYING_COLLISION_SCALE, buyingCollisionScale);
         getSpawnerMode().ifPresent(spawnerMode ->
                 output.putString(
                         TAG_APPEARANCE_SPAWNER_MODE,

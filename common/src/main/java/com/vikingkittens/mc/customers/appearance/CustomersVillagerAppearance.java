@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 
+import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
+
 public interface CustomersVillagerAppearance {
     Component getName();
 
@@ -27,6 +29,8 @@ public interface CustomersVillagerAppearance {
     default Map<String, String> getAdditionalProperties(CustomersVillager customer) {
         return Map.of();
     }
+
+    default void configureBuyingCollision(CustomerVillagerEntity customer) {}
 
     default @Nullable Component getVillagerName(CustomersVillager villager) {
         return null;

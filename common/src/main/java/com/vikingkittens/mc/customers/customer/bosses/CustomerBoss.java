@@ -73,6 +73,7 @@ public abstract class CustomerBoss {
         if (name != null) {
             customer.setVillagerName(name);
         }
+        CustomersVillagerAppearances.configureBuyingCollision(customer);
         updateGoals(((CustomerPetMobAccessor) customer).customers$getGoalSelector());
         updateOffers(offers);
         customer.setOffers(offers);

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import com.vikingkittens.mc.customers.MinecraftTestBootstrap;
+import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -93,6 +94,18 @@ class CustomersVillagerAppearanceSelectorTest {
 
         verify(villager).setAppearanceId(appearanceId);
         verify(villager).setAdditionalProperties(properties);
+    }
+
+    @Test
+    void defaultAppearanceConfiguresBuyingScaleOnlyForBosses() {
+        CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
+        when(customer.getProfessionId()).thenReturn(ResourceLocation.parse("customers:customer_boss_robin"));
+
+        CustomersVillagerAppearances.applySelected(
+                CustomersVillagerAppearances.DEFAULT, new DefaultCustomersVillagerAppearance(), customer);
+
+        verify(customer).setBuyingCollisionScale(1.0F);
+        verify(customer).setBuyingCollisionScale(1.25F);
     }
 
     @Test

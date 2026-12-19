@@ -20,9 +20,10 @@ Manual modes, the Bosses addon measures
 progress through the spawner's day (05:00 to 19:00) or night (19:00 to 05:00).
 Bonus payouts are planned for a later update.
 
-Bosses using the default villager appearance look 25% larger. This is a visual
-effect; their collision size stays the same. Wanted items appear higher above
-their heads to match.
+Bosses using the default villager appearance look 25% larger. While buying,
+their collision box also grows by 25% when there is room, making them easier
+to click. It returns to normal when buying ends. Wanted items follow the
+height of the box.
 
 ## Rory
 

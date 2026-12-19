@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import com.vikingkittens.mc.customers.Customers;
+import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
 
 public final class CustomersVillagerAppearances {
     public static final ResourceLocation DEFAULT =
@@ -86,6 +87,26 @@ public final class CustomersVillagerAppearances {
             if (villagerName != null) {
                 villager.setVillagerName(villagerName);
             }
+        }
+        if (villager instanceof CustomerVillagerEntity customer) {
+            configureBuyingCollision(customer, appearance);
+        }
+    }
+
+    public static void configureBuyingCollision(CustomerVillagerEntity customer) {
+        ResourceLocation id = customer.getAppearanceId();
+        CustomersVillagerAppearance appearance =
+                id == null ? null : get(id, customer.getCustomersRegistryAccess());
+        configureBuyingCollision(customer, appearance);
+    }
+
+    private static void configureBuyingCollision(
+            CustomerVillagerEntity customer,
+            @Nullable CustomersVillagerAppearance appearance
+    ) {
+        customer.setBuyingCollisionScale(1.0F);
+        if (appearance != null) {
+            appearance.configureBuyingCollision(customer);
         }
     }
 
