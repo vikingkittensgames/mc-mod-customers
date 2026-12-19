@@ -15,10 +15,14 @@ the addon drops the bonus items stored across all levels.
 
 When a boss is due, the next customer that spawns takes on a randomly selected
 enabled boss type. Players connected to the spawner see a red
-**WARNING: BOSS INCOMING!** title for the length of the timpani sound. In Continuous and
+**BOSS INCOMING!** title for the length of the timpani sound. In Continuous and
 Manual modes, the Bosses addon measures
 progress through the spawner's day (05:00 to 19:00) or night (19:00 to 05:00).
 Bonus payouts are planned for a later update.
+
+Bosses using the default villager appearance look 25% larger. This is a visual
+effect; their collision size stays the same. Wanted items appear higher above
+their heads to match.
 
 ## Rory
 

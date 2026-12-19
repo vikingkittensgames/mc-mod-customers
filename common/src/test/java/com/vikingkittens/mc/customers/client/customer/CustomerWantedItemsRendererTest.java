@@ -161,7 +161,8 @@ class CustomerWantedItemsRendererTest {
     void usesAnAppearanceAnchorOrFallsBackToEntityHeight() {
         Vec3 animatedHead = new Vec3(0.25D, 1.5D, -0.125D);
 
-        assertEquals(animatedHead, CustomerWantedItemsRenderer.getAnchor(Optional.of(animatedHead), 2.0F));
-        assertEquals(new Vec3(0.0D, 2.0D, 0.0D), CustomerWantedItemsRenderer.getAnchor(Optional.empty(), 2.0F));
+        assertEquals(animatedHead, CustomerWantedItemsRenderer.getAnchor(Optional.of(animatedHead), 2.0F, true));
+        assertEquals(new Vec3(0.0D, 2.0D, 0.0D), CustomerWantedItemsRenderer.getAnchor(Optional.empty(), 2.0F, false));
+        assertEquals(new Vec3(0.0D, 2.4D, 0.0D), CustomerWantedItemsRenderer.getAnchor(Optional.empty(), 2.0F, true));
     }
 }

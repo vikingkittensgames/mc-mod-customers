@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import com.vikingkittens.mc.customers.Customers;
 import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
+import com.vikingkittens.mc.customers.customer.bosses.CustomerBoss;
 
 public class CustomerVillagerEntityRenderer extends
         MobRenderer<CustomerVillagerEntity, CustomerVillagerEntityRenderer.Model> {
@@ -58,8 +59,12 @@ public class CustomerVillagerEntityRenderer extends
             PoseStack poseStack,
             float partialTick
     ) {
-        float scale = 0.9375F * entity.getAgeScale();
+        float scale = getRenderScale(entity.getAgeScale(), CustomerBoss.isBoss(entity));
         poseStack.scale(scale, scale, scale);
+    }
+
+    static float getRenderScale(float ageScale, boolean boss) {
+        return 0.9375F * ageScale * (boss ? 1.25F : 1.0F);
     }
 
     @Override

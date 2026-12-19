@@ -14,10 +14,12 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import com.vikingkittens.mc.customers.appearance.CustomersVillagerAppearances;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerClientAppearances;
 import com.vikingkittens.mc.customers.client.appearance.CustomersVillagerRenderProxy;
 import com.vikingkittens.mc.customers.customer.CustomerState;
 import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
+import com.vikingkittens.mc.customers.customer.bosses.CustomerBoss;
 
 public final class CustomerWantedItemsRenderer {
     private static final int MAX_OVERHEAD_ITEMS = 3;
@@ -56,7 +58,9 @@ public final class CustomerWantedItemsRenderer {
         );
         Vec3 anchor = getAnchor(
                 CustomersVillagerClientAppearances.getOverheadAnchor(customer),
-                customer.getBbHeight()
+                customer.getBbHeight(),
+                CustomersVillagerAppearances.DEFAULT.equals(customer.getAppearanceId()) &&
+                        CustomerBoss.isBoss(customer)
         );
         poseStack.translate(
                 anchor.x,
@@ -122,8 +126,9 @@ public final class CustomerWantedItemsRenderer {
                 + nameTagOffset;
     }
 
-    static Vec3 getAnchor(Optional<Vec3> appearanceAnchor, float entityHeight) {
-        return appearanceAnchor.orElseGet(() -> new Vec3(0.0D, entityHeight, 0.0D));
+    static Vec3 getAnchor(Optional<Vec3> appearanceAnchor, float entityHeight, boolean defaultBoss) {
+        return appearanceAnchor.orElseGet(() ->
+                new Vec3(0.0D, entityHeight * (defaultBoss ? 1.2D : 1.0D), 0.0D));
     }
 
     public static boolean getDefaultNameTagVisibility(Entity renderedEntity, boolean sourceVisibility) {

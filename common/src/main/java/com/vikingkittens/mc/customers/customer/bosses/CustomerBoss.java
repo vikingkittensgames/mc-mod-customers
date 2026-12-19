@@ -19,6 +19,11 @@ import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
 import com.vikingkittens.mc.customers.customer.pets.mixin.CustomerPetMobAccessor;
 
 public abstract class CustomerBoss {
+    public static boolean isBoss(CustomerVillagerEntity customer) {
+        ResourceLocation professionId = customer.getProfessionId();
+        return professionId != null && professionId.toString().contains("boss_");
+    }
+
     protected final CustomerVillagerEntity customer;
     protected CustomerSpawnerBlockEntity spawner;
     protected List<List<MerchantOffer>> possibleOffers;

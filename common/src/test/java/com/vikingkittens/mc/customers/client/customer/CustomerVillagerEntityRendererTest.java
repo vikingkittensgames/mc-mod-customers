@@ -14,6 +14,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CustomerVillagerEntityRendererTest {
     @Test
+    void scalesBossesWithoutChangingEntityDimensions() {
+        assertEquals(0.9375F, CustomerVillagerEntityRenderer.getRenderScale(1.0F, false));
+        assertEquals(1.171875F, CustomerVillagerEntityRenderer.getRenderScale(1.0F, true));
+        assertEquals(0.5859375F, CustomerVillagerEntityRenderer.getRenderScale(0.5F, true));
+    }
+
+    @Test
     void appliesHumanoidSittingLegPose() {
         ModelPart rightLeg = new ModelPart(List.of(), Map.of());
         ModelPart leftLeg = new ModelPart(List.of(), Map.of());

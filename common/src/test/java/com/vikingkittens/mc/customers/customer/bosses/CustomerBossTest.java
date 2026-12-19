@@ -22,7 +22,9 @@ import com.vikingkittens.mc.customers.customer.CustomerVillagerEntity;
 import com.vikingkittens.mc.customers.customer.pets.mixin.CustomerPetMobAccessor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -35,6 +37,17 @@ class CustomerBossTest {
     @BeforeAll
     static void bootstrapMinecraft() {
         MinecraftTestBootstrap.bootstrap();
+    }
+
+    @Test
+    void identifiesBossesFromTheCurrentProfessionId() {
+        CustomerVillagerEntity customer = mock(CustomerVillagerEntity.class);
+
+        when(customer.getProfessionId()).thenReturn(ResourceLocation.parse("customers:customer_boss_robin"));
+        assertTrue(CustomerBoss.isBoss(customer));
+
+        when(customer.getProfessionId()).thenReturn(ResourceLocation.parse("customers:farmer"));
+        assertFalse(CustomerBoss.isBoss(customer));
     }
 
     @Test

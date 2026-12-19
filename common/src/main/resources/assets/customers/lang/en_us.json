@@ -115,7 +115,7 @@
 
   "messages.customers.supplies": "I have your supplies for the day.",
   "messages.customers.outofstock": "I'm out of stock.  See you tomorrow.",
-  "messages.customers.boss_incoming": "WARNING: BOSS INCOMING!",
+  "messages.customers.boss_incoming": "BOSS INCOMING!",
 
   "messages.customers.scoreboard.summary": "%s finished with a score of %s",
   "messages.customers.scoreboard.detail.total_customers": "%s total customers",
